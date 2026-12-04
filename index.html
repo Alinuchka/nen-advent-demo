@@ -208,6 +208,26 @@ button{font:inherit;color:inherit}
   .demo span{width:100%;text-align:center}
   .toast{white-space:normal;text-align:center;width:calc(100% - 32px);bottom:120px}
 }
+/* телефон: карточка не уменьшается целиком, а встаёт по ширине экрана; текст 18 px, условия 14 px */
+@media (max-width:599px){
+  .mstage{width:min(520px,calc(100vw - 24px))}
+  .card{width:100%;border-radius:22px;padding:10px}
+  .cover{gap:18px;padding:12px 14px 16px}
+  .mhead{height:44px}
+  .mpill{height:36px;padding:0 16px;font-size:16px}
+  .mclose{width:36px;height:36px;font-size:50px;line-height:36px}
+  .card h2{font-size:31px;line-height:33px;letter-spacing:-.3px}
+  .card h2.long{font-size:27px;line-height:29px}
+  .mbody{gap:14px;padding:16px 14px 12px}
+  .mtext{font-size:18px;line-height:26px}
+  .terms{font-size:14px;line-height:19px}
+  .code{height:44px;font-size:20px}
+  .copybtn{height:44px;font-size:15px}
+  .go{height:50px;font-size:17px}
+  /* гирлянда держится правого края и чуть меньше, чтобы не наезжать на плашку партнёра */
+  .m-garland{left:auto;right:44px;scale:.68;transform-origin:100% 0}
+  .m-big{left:auto;right:-130px}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -497,7 +517,8 @@ function fit(){
   const W=innerWidth, H=innerHeight;
   if(W>=900){ stage.style.setProperty('--z',Math.min(W/1440,Math.max(H,720)/973)); }
   else { root.style.setProperty('--hz',Math.min(1,W/700)); root.style.setProperty('--bz',Math.min(1.25,(W-32)/379.66)); }
-  root.style.setProperty('--mz',Math.min(1,(W-24)/520,Math.max(.72,(H-60)/900)));
+  // окно подарка: на телефоне не уменьшаем (вёрстка по ширине экрана), на невысоких экранах — не мельче 90 %, чтобы текст оставался читаемым
+  root.style.setProperty('--mz',W<600?1:Math.min(1,(W-24)/520,Math.max(.9,(H-60)/900)));
 }
 fit(); addEventListener('resize',fit);
 if(matchMedia('(pointer:fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches){
