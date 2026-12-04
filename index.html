@@ -10,7 +10,7 @@
 <style>
 :root{
   --bg:#FBF3E8; --paper:#FFF9F1; --ink:#211934; --plum:#3B2440;
-  --violet:#6443B4; --berry:#C5307A; --pink:#E74895; --butter:#FCFFB2;
+  --violet:#6443B4; --berry:#C5307A; --pink:#E74895; --butter:#F6EA6E;
   --sky:#D3EEFF; --lav:#9C87D9;
   --f-head:"Fira Sans",system-ui,"Segoe UI",Arial,sans-serif;
   --f-text:"Onest",system-ui,"Segoe UI",Arial,sans-serif;
@@ -340,7 +340,7 @@ const CELLS = [
   {d:4, numFirst:true, grainy:true, area:'t4', w:182.83, h:411.84, bg:'linear-gradient(147deg,#FFCAD1 36.65%,#F9B5E9 42.34%,#9DB1EE 121.34%)', num:'#6443B4', back:'#F2D6EE', icon:'icon-4.svg', art:`
     <img class="ill" decoding="async" style="left:0;top:28.05px;width:216px;height:383.79px" src="${F}ill-w4-hat.webp" alt="Человек в новогодней шапке с подарком">`},
   {d:5, numFirst:true, area:'t5', w:182.83, h:198.92, bg:'#F6EA6E', num:'#C5307A', back:'#EDE39A', icon:'icon-5.svg', art:`
-    <img class="ill" decoding="async" style="left:.17px;top:-37.91px;width:185px;height:328px" src="${F}ill-w5-mom.webp" alt="Бабушка дарит подарок малышу">`},
+    <img class="ill" decoding="async" style="left:12px;top:16px;width:162px;height:287px" src="${F}ill-w5-mom.webp" alt="Бабушка дарит подарок малышу">`},
   {d:6, grainy:true, area:'t6', w:182.83, h:198.92, bg:'linear-gradient(to bottom,#F6EA6E,#D7B3EB)', num:'#6443B4', back:'#EEDDF0', icon:'icon-6.svg', art:`
     <div class="ornament">
       <div class="abs" style="left:90.34px;top:0;width:2px;height:55px;background:#9C87D9"></div>
@@ -349,7 +349,7 @@ const CELLS = [
       <img class="abs" style="left:85px;top:91px;width:57px;height:65px" src="${F}w6-spark.svg" alt="">
     </div>`},
   {d:7, numFirst:true, area:'t7', w:182.83, h:198.92, bg:'#E74895', num:'#FFF9F1', back:'#F29BC4', icon:'icon-7.svg', art:`
-    <div class="rib" style="--rib:#FCFFB2;left:.17px;top:117.16px;width:183px;height:12px"></div>
+    <div class="rib" style="--rib:#F6EA6E;left:.17px;top:117.16px;width:183px;height:12px"></div>
     <img class="bow" style="left:57.17px;top:103.16px;width:69.63px;height:52.5px;--dl:-1.6s" src="${F}w7-bow.svg" alt="">`},
   {d:8, area:'t8', w:182.83, h:198.92, bg:'#F6EA6E', num:'#C5307A', back:'#EDE39A', icon:'icon-3.svg', art:`
     <div class="abs" style="left:76.17px;top:194.24px;width:30px;height:52px;border-radius:3px;background:#E74895"></div>
@@ -357,7 +357,7 @@ const CELLS = [
     <div class="tier" style="left:63.17px;top:5.24px;width:215px;height:166px;--ta:2deg;--dl:-.3s"><img class="abs" style="left:9.01%;top:2.02%;width:81.98%;height:72.98%" src="${F}w8-tier2.svg" alt=""></div>
     <div class="tier" style="left:96.17px;top:-65.76px;width:150px;height:145px;--ta:3deg"><img class="abs" style="left:9.23%;top:3.28%;width:81.54%;height:71.72%" src="${F}w8-tier1.svg" alt=""></div>`},
   {d:9, numFirst:true, area:'t9', w:182.83, h:198.92, bg:'#E74895', num:'#FFF9F1', back:'#F29BC4', icon:'icon-4.svg', art:`
-    <img class="ill" decoding="async" style="left:5px;top:-10.76px;width:186px;height:330px" src="${F}ill-w9-santa.webp" alt="Дед Мороз с подарком">`},
+    <img class="ill" decoding="async" style="left:14px;top:30px;width:166px;height:294px" src="${F}ill-w9-santa.webp" alt="Дед Мороз с подарком">`},
   {d:10, numFirst:true, area:'t10', w:379.67, h:411.84, bg:'#9C87D9', num:'#FFF9F1', back:'#D9CFF2', inside:'inside-w10.webp', art:`
     <div class="abs" style="left:-18.66px;top:-1.84px;width:332.73px;height:315.01px"><img class="abs" style="left:52.63px;top:26.17px;width:227.47px;height:262.66px;transform:rotate(-65.86deg)" src="${F}w10-star3.svg" alt=""></div>
     <div class="abs" style="left:74.75px;top:-35.44px;width:364px;height:364px"><img class="abs mama-ball" decoding="async" style="left:14.99px;top:14.99px;width:334.02px;height:334.02px;object-fit:cover;transform:rotate(5.4deg)" src="${F}mama-ball.webp" alt="Мама-опоссум с тройняшками в ёлочном шаре"></div>
@@ -513,7 +513,7 @@ let tt; const toastEl=$('toast');
 function toast(t){toastEl.textContent=t;toastEl.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('show'),2400)}
 
 /* ---------- конфетти ---------- */
-const COLORS=['#6443B4','#E74895','#FCFFB2','#D3EEFF','#9C87D9','#F9B5E9','#C5307A'];
+const COLORS=['#6443B4','#E74895','#F6EA6E','#D3EEFF','#9C87D9','#F9B5E9','#C5307A'];
 function burst(el){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const r=el.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
