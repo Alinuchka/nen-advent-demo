@@ -242,15 +242,15 @@ button{font:inherit;color:inherit}
 
 <main class="stage" id="stage">
   <!-- дальние звёзды (под окошками) -->
-  <img class="abs deco star-far" style="left:506px;top:806px;width:214px;height:154px" src="img/fig/star-yellow.svg" alt="">
-  <img class="abs deco star-far" style="left:1227px;top:4px;width:214px;height:154px" src="img/fig/star-yellow.svg" alt="">
+  <img class="abs deco star-far" style="left:506px;top:806px;width:214px;height:154px" src="img/fig/star-yellow-y.svg" alt="">
+  <img class="abs deco star-far" style="left:1227px;top:4px;width:214px;height:154px" src="img/fig/star-yellow-y.svg" alt="">
 
   <section class="hero" aria-label="НЭН · адвент-календарь">
     <div class="hero-in">
       <!-- переливающаяся звезда -->
       <div class="abs deco px" style="left:324px;top:76px;width:109.293px;height:108.57px;--depth:-10">
         <div class="abs" style="left:14.82px;top:15.97px;width:79.66px;height:76.629px;transform:rotate(35.29deg)">
-          <img class="fill shimmer" src="img/fig/hero-star-iris.svg" alt=""><div class="fill grain" style="--m:url(img/fig/hero-star-iris.svg)"></div></div>
+          <img class="fill shimmer" src="img/fig/hero-star-iris-y.svg" alt=""><div class="fill grain" style="--m:url(img/fig/hero-star-iris-y.svg)"></div></div>
       </div>
       <!-- переливающийся шар сверху: висит из-за края экрана -->
       <div class="abs deco px" id="irisRig" style="left:243px;top:-34px;width:167px;height:181px;--depth:-6">
@@ -261,7 +261,7 @@ button{font:inherit;color:inherit}
           <i class="grab" style="left:6px;top:19px;width:155px;height:156px"></i>
         </div>
       </div>
-      <img class="abs deco hero-part px" style="--depth:-14" src="img/fig/hero-g-star1.svg" alt="">
+      <img class="abs deco hero-part px" style="--depth:-14" src="img/fig/hero-g-star1-y.svg" alt="">
       <!-- гирлянда-верёвка; шар с логотипом и сосулька висят на ней -->
       <div class="abs deco hero-part px" id="heroRig" style="--depth:-6">
         <svg class="rope" viewBox="0 0 680.864 524.855" preserveAspectRatio="none" aria-hidden="true"><path d="M71.9151 72.4278C167.438 178.328 307.048 207.745 412.858 87.1362C496.624 -8.4683 398.162 -34.9434 359.953 75.3695C320.274 200.391 548.207 173.916 679 87.1362" stroke="#7564AF" stroke-width="6.74276" fill="none"/></svg>
@@ -276,7 +276,7 @@ button{font:inherit;color:inherit}
           <i class="grab" style="left:8px;top:14px;width:60px;height:210px;border-radius:30px"></i>
         </div>
       </div>
-      <img class="abs deco hero-part px" style="--depth:-16" src="img/fig/hero-g-star2.svg" alt="">
+      <img class="abs deco hero-part px" style="--depth:-16" src="img/fig/hero-g-star2-y.svg" alt="">
     </div>
   </section>
 
@@ -292,9 +292,9 @@ button{font:inherit;color:inherit}
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
   <div class="mwrap"><div class="mstage">
-    <div class="mdeco m-big"><img src="img/fig/m-spark-big.svg" alt=""></div>
-    <div class="mdeco m-low"><img src="img/fig/m-spark.svg" alt="" style="width:252px;height:289px"></div>
-    <div class="mdeco m-small"><img src="img/fig/m-spark-small.svg" alt=""></div>
+    <div class="mdeco m-big"><img src="img/fig/m-spark-big-y.svg" alt=""></div>
+    <div class="mdeco m-low"><img src="img/fig/m-spark-y.svg" alt="" style="width:252px;height:289px"></div>
+    <div class="mdeco m-small"><img src="img/fig/m-spark-small-y.svg" alt=""></div>
     <article class="card">
       <div class="cover">
         <div class="mhead stag" style="--k:0">
@@ -328,30 +328,30 @@ button{font:inherit;color:inherit}
 /* ---------- окошки: оформление по макету Figma ---------- */
 const F = 'img/fig/';
 const CELLS = [
-  {d:1, area:'t1', w:182.83, h:198.92, bg:'#F6EA6E', num:'#C5307A', back:'#EDE39A', icon:'icon-1.svg', art:`
+  {d:1, area:'t1', w:182.83, h:198.92, bg:'#F6EA6E', num:'#C5307A', back:'#EDE39A', icon:'icon-1-y.svg', art:`
     <img class="abs" style="left:34px;top:57px;width:166px;height:193px" src="${F}w1-star.svg" alt="">
     <img class="abs" style="left:164.13px;top:60.46px;width:37.86px;height:43.71px;transform:rotate(12deg)" src="${F}w1-spark.svg" alt="">`},
-  {d:2, grainy:true, area:'t2', w:379.67, h:198.92, bg:'linear-gradient(137deg,#FFCAD1 0%,#F9B5E9 42%,#C7B4EE 78%,#9DB1EE 120%)', num:'#6443B4', back:'#F2D6EE', icon:'icon-2.svg', art:`
+  {d:2, grainy:true, area:'t2', w:379.67, h:198.92, bg:'linear-gradient(137deg,#FFCAD1 0%,#F9B5E9 42%,#C7B4EE 78%,#9DB1EE 120%)', num:'#6443B4', back:'#F2D6EE', icon:'icon-2-y.svg', art:`
     <div class="rib" style="--rib:#D3EEFF;left:79px;top:0;width:12px;height:199px"></div>
     <div class="rib" style="--rib:#D3EEFF;left:0;top:117.16px;width:380px;height:12px"></div>
     <img class="bow" style="left:38.17px;top:90.16px;width:91.73px;height:66.26px;transform:rotate(180deg)" src="${F}w2-bow.svg" alt="">`},
-  {d:3, area:'t3', w:182.83, h:411.84, bg:'#E74895', num:'#FFF9F1', back:'#F29BC4', icon:'icon-3.svg', art:`
+  {d:3, area:'t3', w:182.83, h:411.84, bg:'#E74895', num:'#FFF9F1', back:'#F29BC4', icon:'icon-3-y.svg', art:`
     <img class="ill" decoding="async" style="left:-5px;top:60px;width:197px;height:350.22px" src="${F}ill-w3-tree.webp" alt="Дети наряжают ёлку">`},
   {d:4, numFirst:true, grainy:true, area:'t4', w:182.83, h:411.84, bg:'linear-gradient(147deg,#FFCAD1 36.65%,#F9B5E9 42.34%,#9DB1EE 121.34%)', num:'#6443B4', back:'#F2D6EE', icon:'icon-4.svg', art:`
     <img class="ill" decoding="async" style="left:0;top:28.05px;width:216px;height:383.79px" src="${F}ill-w4-hat.webp" alt="Человек в новогодней шапке с подарком">`},
-  {d:5, numFirst:true, area:'t5', w:182.83, h:198.92, bg:'#F6EA6E', num:'#C5307A', back:'#EDE39A', icon:'icon-5.svg', art:`
+  {d:5, numFirst:true, area:'t5', w:182.83, h:198.92, bg:'#F6EA6E', num:'#C5307A', back:'#EDE39A', icon:'icon-5-y.svg', art:`
     <img class="ill" decoding="async" style="left:12px;top:5px;width:159px;height:282.5px" src="${F}ill-w5-mom.webp" alt="Бабушка дарит подарок малышу">`},
-  {d:6, grainy:true, area:'t6', w:182.83, h:198.92, bg:'linear-gradient(to bottom,#F2E25C 0%,#F2E25C 22%,#D7B3EB 100%)', num:'#6443B4', back:'#EEDDF0', icon:'icon-6.svg', art:`
+  {d:6, grainy:true, area:'t6', w:182.83, h:198.92, bg:'linear-gradient(to bottom,#F2E25C 0%,#F2E25C 22%,#D7B3EB 100%)', num:'#6443B4', back:'#EEDDF0', icon:'icon-6-y.svg', art:`
     <div class="ornament">
       <div class="abs" style="left:90.34px;top:0;width:2px;height:55px;background:#9C87D9"></div>
       <div class="abs" style="left:78.34px;top:50px;width:26px;height:18px;border-radius:5px;background:#9C87D9"></div>
       <img class="abs" style="left:35.34px;top:62px;width:112px;height:112px" src="${F}w6-ball.svg" alt="">
-      <img class="abs" style="left:85px;top:91px;width:57px;height:65px" src="${F}w6-spark.svg" alt="">
+      <img class="abs" style="left:85px;top:91px;width:57px;height:65px" src="${F}w6-spark-y.svg" alt="">
     </div>`},
-  {d:7, numFirst:true, area:'t7', w:182.83, h:198.92, bg:'#E74895', num:'#FFF9F1', back:'#F29BC4', icon:'icon-7.svg', art:`
+  {d:7, numFirst:true, area:'t7', w:182.83, h:198.92, bg:'#E74895', num:'#FFF9F1', back:'#F29BC4', icon:'icon-7-y.svg', art:`
     <div class="rib" style="--rib:#F6EA6E;left:.17px;top:117.16px;width:183px;height:12px"></div>
     <img class="bow" style="left:57.17px;top:103.16px;width:69.63px;height:52.5px;--dl:-1.6s" src="${F}w7-bow.svg" alt="">`},
-  {d:8, area:'t8', w:182.83, h:198.92, bg:'#F6EA6E', num:'#C5307A', back:'#EDE39A', icon:'icon-3.svg', art:`
+  {d:8, area:'t8', w:182.83, h:198.92, bg:'#F6EA6E', num:'#C5307A', back:'#EDE39A', icon:'icon-3-y.svg', art:`
     <div class="abs" style="left:76.17px;top:194.24px;width:30px;height:52px;border-radius:3px;background:#E74895"></div>
     <div class="tier" style="left:28.17px;top:93.24px;width:286px;height:161px;--ta:1.2deg;--dl:-.6s"><img class="abs" style="left:9.24%;right:9.24%;top:1.23%;bottom:25%;width:81.52%;height:73.77%" src="${F}w8-tier3.svg" alt=""></div>
     <div class="tier" style="left:63.17px;top:5.24px;width:215px;height:166px;--ta:2deg;--dl:-.3s"><img class="abs" style="left:9.01%;top:2.02%;width:81.98%;height:72.98%" src="${F}w8-tier2.svg" alt=""></div>
@@ -359,10 +359,10 @@ const CELLS = [
   {d:9, numFirst:true, area:'t9', w:182.83, h:198.92, bg:'#E74895', num:'#FFF9F1', back:'#F29BC4', icon:'icon-4.svg', art:`
     <img class="ill" decoding="async" style="left:14px;top:30px;width:166px;height:294px" src="${F}ill-w9-santa.webp" alt="Дед Мороз с подарком">`},
   {d:10, numFirst:true, area:'t10', w:379.67, h:411.84, bg:'#9C87D9', num:'#FFF9F1', back:'#D9CFF2', inside:'inside-w10.webp', art:`
-    <div class="abs" style="left:-18.66px;top:-1.84px;width:332.73px;height:315.01px"><img class="abs" style="left:52.63px;top:26.17px;width:227.47px;height:262.66px;transform:rotate(-65.86deg)" src="${F}w10-star3.svg" alt=""></div>
+    <div class="abs" style="left:-18.66px;top:-1.84px;width:332.73px;height:315.01px"><img class="abs" style="left:52.63px;top:26.17px;width:227.47px;height:262.66px;transform:rotate(-65.86deg)" src="${F}w10-star3-y.svg" alt=""></div>
     <div class="abs" style="left:74.75px;top:-35.44px;width:364px;height:364px"><img class="abs mama-ball" decoding="async" style="left:14.99px;top:14.99px;width:334.02px;height:334.02px;object-fit:cover;transform:rotate(5.4deg)" src="${F}mama-ball.webp" alt="Мама-опоссум с тройняшками в ёлочном шаре"></div>
-    <div class="abs" style="left:299.34px;top:184.16px;width:110.92px;height:120.55px"><img class="abs" style="left:11.56px;top:9.59px;width:87.8px;height:101.38px;transform:rotate(14.91deg)" src="${F}w10-star2.svg" alt=""></div>
-    <div class="abs" style="left:-28.66px;top:168.16px;width:72.67px;height:75.53px"><img class="abs" style="left:11.16px;top:8.69px;width:50.36px;height:58.15px;transform:rotate(-29.97deg)" src="${F}w10-star1.svg" alt=""></div>
+    <div class="abs" style="left:299.34px;top:184.16px;width:110.92px;height:120.55px"><img class="abs" style="left:11.56px;top:9.59px;width:87.8px;height:101.38px;transform:rotate(14.91deg)" src="${F}w10-star2-y.svg" alt=""></div>
+    <div class="abs" style="left:-28.66px;top:168.16px;width:72.67px;height:75.53px"><img class="abs" style="left:11.16px;top:8.69px;width:50.36px;height:58.15px;transform:rotate(-29.97deg)" src="${F}w10-star1-y.svg" alt=""></div>
     <img class="abs" style="left:233px;top:-77.35px;width:218.37px;height:90.08px" src="${F}w10-loop.svg" alt="">
     <div class="final t">С наступающим<br>Новым Годом!</div>
     <div class="final s">от семьи НЭН</div>`}
