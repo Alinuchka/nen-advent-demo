@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Адвент-календарь НЭН · прототип</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;800;900&family=Onest:wght@100;400;600&display=swap">
+<style>
+:root{
+  --bg:#FBF3E8; --paper:#FFF9F1; --ink:#211934; --plum:#3B2440;
+  --violet:#6443B4; --berry:#C5307A; --pink:#E74895; --butter:#FCFFB2;
+  --sky:#D3EEFF; --lav:#9C87D9;
+  --f-head:"Fira Sans",system-ui,"Segoe UI",Arial,sans-serif;
+  --f-text:"Onest",system-ui,"Segoe UI",Arial,sans-serif;
+  --ease-spring:cubic-bezier(.34,1.56,.64,1);
+  --noise:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='.33 .33 .33 0 0  .33 .33 .33 0 0  .33 .33 .33 0 0  0 0 0 0 1'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --noise-soft:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='.3 .3 .3 0 .05  .3 .3 .3 0 .05  .3 .3 .3 0 .05  0 0 0 0 1'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--plum);font-family:var(--f-text);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block}
+button{font:inherit;color:inherit}
+
+/* ---------- stage: макет 1440×973, масштабируется под экран ---------- */
+.stage{position:relative;width:1440px;height:973px;margin:0 auto;overflow:hidden;zoom:var(--z,1)}
+.abs{position:absolute}
+.fill{position:absolute;inset:0;width:100%;height:100%}
+
+/* ---------- шум на градиентах ---------- */
+.grain{position:absolute;pointer-events:none;background:var(--noise) 0 0/180px 180px;mix-blend-mode:soft-light;opacity:.75;
+  -webkit-mask:var(--m) center/100% 100% no-repeat;mask:var(--m) center/100% 100% no-repeat}
+
+/* ---------- фоновые элементы ---------- */
+.deco{pointer-events:none}
+.px{transition:translate .6s cubic-bezier(.2,.7,.3,1);translate:calc(var(--mx,0) * var(--depth,0) * 1px) calc(var(--my,0) * var(--depth,0) * 1px)}
+.hero-part{left:21px;top:-92.39px;width:680.864px;height:524.855px}
+.shimmer{animation:shimmer 6s ease-in-out infinite}
+
+/* живая гирлянда: верёвка рисуется скриптом, шарики можно качнуть и потянуть */
+.rope{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.grab{position:absolute;display:block;border-radius:50%;pointer-events:auto;cursor:grab;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.modal:not(.show) .grab{pointer-events:none}
+.grabbing,.grabbing *{cursor:grabbing!important}
+
+/* ---------- текст ---------- */
+.copy{left:70px;top:471px;width:482px}
+.copy h1{margin:0;font-family:var(--f-head);font-weight:900;font-size:78.869px;line-height:77.292px;color:var(--violet);text-wrap:balance}
+.copy p{margin:0;width:432px;font-size:22px;line-height:32px;color:rgba(59,36,64,.78)}
+.copy .p1{margin-top:23px}
+.copy .p2{margin-top:37px}
+.copy .cta{display:inline-block;margin-top:32px}
+.copy .arrow{display:inline-block}
+.reveal{animation:rise .9s var(--ease-spring) both;animation-delay:var(--rd,0s)}
+
+/* ---------- сетка окошек ---------- */
+.board{left:592px;top:68px;display:grid;grid-template-columns:repeat(4,182.83px);grid-template-rows:repeat(4,198.92px);gap:14px;
+  grid-template-areas:"t1 t2 t2 t3" "t4 t5 t6 t3" "t4 t7 t10 t10" "t9 t8 t10 t10"}
+.cell{position:relative;border:0;padding:0;background:none;cursor:pointer;text-align:left;
+  animation:drop .8s var(--ease-spring) both;animation-delay:calc(var(--i) * 70ms + 250ms)}
+.cell:focus-visible{outline:3px solid var(--violet);outline-offset:4px;border-radius:18px}
+.lift{position:absolute;inset:0;perspective:2600px;transition:transform .35s var(--ease-spring)}
+.cell:hover .lift{transform:translateY(-6px) rotate(var(--hr,-.6deg))}
+.cell.open{z-index:2}
+
+/* ниша под дверцей: на 1px меньше дверцы, чтобы край не выглядывал */
+.inside{position:absolute;inset:1px;border-radius:17px;background:var(--paper);overflow:hidden;
+  box-shadow:inset 0 6px 16px rgba(59,36,64,.22),inset 0 0 0 2px rgba(59,36,64,.06);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px}
+.inside .ico{width:73px;height:73px;margin-bottom:5px}
+.c2 .inside .ico{width:92px;height:92px;margin-bottom:0}
+.c10 .inside .ico{width:177px;height:271.5px;object-fit:cover;margin-bottom:0}
+.inside b{font-family:var(--f-head);font-weight:800;font-size:18px;color:var(--ink)}
+.cell.open .inside > *{animation:pop .6s var(--ease-spring) both;animation-delay:.35s}
+
+/* дверца */
+.door{position:absolute;inset:0;z-index:3;transform-origin:0 50%;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.2,.85,.25,1.05)}
+.face{position:absolute;inset:0;border-radius:18px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.front{box-shadow:0 8px 14px -6px rgba(59,36,64,.26),0 2px 3px rgba(59,36,64,.12)}
+.front::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1px 0 rgba(255,255,255,.35);pointer-events:none;z-index:9}
+.back{transform:rotateY(180deg);background:var(--back,#F3E6F5)}
+.cell.open .door{transform:rotateY(-97deg)}
+.cell.open .front{box-shadow:none}
+.cell.avail .door{animation:wobble 5.5s ease-in-out infinite;animation-delay:calc(var(--i) * .5s + 1.5s)}
+.cell.today .door{animation:wobble 3.4s ease-in-out infinite;animation-delay:1.2s}
+.cell.shake .lift{animation:shake .5s cubic-bezier(.36,.07,.19,.97)}
+
+.num{position:absolute;left:18px;top:16px;font-family:var(--f-head);font-weight:900;font-size:64px;line-height:52px;letter-spacing:-1.28px;white-space:nowrap}
+.tag{position:absolute;z-index:6;top:14px;right:14px;width:78px;height:30px;border-radius:999px;background:var(--paper);display:none;place-items:center;
+  font-weight:600;font-size:13px;color:var(--ink);box-shadow:0 3px 0 rgba(59,36,64,.18)}
+.cell.avail .tag,.cell.today .tag{display:grid}
+.cell.today .tag{background:var(--sky);animation:tag 1.9s ease-in-out infinite}
+
+/* иллюстрации внутри дверец */
+.ill{position:absolute;object-fit:cover;transition:translate .5s var(--ease-spring),rotate .5s var(--ease-spring)}
+.cell:hover .ill{translate:0 -7px}
+.cell.c4:hover .ill{translate:-6px -4px;rotate:-2deg}
+.rib{position:absolute;background:var(--rib);box-shadow:0 0 0 1px rgba(59,36,64,.06)}
+.bow{position:absolute;transform-origin:50% 45%;animation:bow 4s ease-in-out infinite;animation-delay:var(--dl,0s)}
+.cell:hover .bow{animation-duration:1.2s}
+.ornament{position:absolute;left:0;top:0;width:182.83px;height:198.92px;transform-origin:91.34px 0;animation:swing 4.2s ease-in-out infinite}
+.cell:hover .ornament{animation-duration:1.6s}
+.tier{position:absolute;transform-origin:50% 100%;animation:treeSway 5s ease-in-out infinite;animation-delay:var(--dl,0s)}
+.cell:hover .tier{animation-duration:1.8s}
+.mama-ball{transform-origin:50% 8%;animation:swing 5s ease-in-out infinite;--a:3deg}
+.final{position:absolute;left:24.34px;color:#F9F7F1;font-family:var(--f-head)}
+.final.t{top:289.16px;width:301px;font-weight:900;font-size:37.053px;line-height:36.528px}
+.final.s{top:369.96px;font-weight:400;font-size:18.428px;line-height:18.167px}
+
+/* ---------- окно подарка ---------- */
+.modal{position:fixed;inset:0;z-index:50;overflow-y:auto;overflow-x:hidden;background:rgba(33,25,52,.55);opacity:0;pointer-events:none;transition:opacity .35s;display:flex}
+.modal.show{opacity:1;pointer-events:auto}
+.mwrap{margin:auto;padding:150px 130px 160px}
+.mstage{position:relative;width:520px;zoom:var(--mz,1)}
+.card{position:relative;z-index:2;width:520px;background:var(--paper);border-radius:26px;padding:12px;box-shadow:0 30px 60px rgba(33,25,52,.35);
+  transform:translateY(40px) scale(.9) rotate(-2.5deg);opacity:0;transition:transform .6s var(--ease-spring),opacity .3s}
+.modal.show .card{transform:none;opacity:1}
+.cover{display:flex;flex-direction:column;gap:26px;padding:15px 20px 20px;border-radius:18px}
+.mhead{display:flex;align-items:flex-end;justify-content:space-between;height:55px}
+.mpill{height:44px;padding:0 20.5px;border-radius:999px;background:var(--violet);color:var(--paper);font-weight:600;font-size:19.067px;display:grid;place-items:center}
+.mclose{width:40px;height:40px;border:0;background:none;cursor:pointer;font-family:var(--f-text);font-weight:100;font-size:61px;line-height:40px;color:var(--ink);opacity:.36;padding:0;transition:opacity .2s,rotate .4s var(--ease-spring)}
+.mclose:hover{opacity:.7;rotate:90deg}
+.card h2{margin:0;font-family:var(--f-head);font-weight:900;font-size:43px;line-height:44px;letter-spacing:-.45px;color:var(--violet);text-wrap:balance}
+.card h2.long{font-size:34px;line-height:36px}
+.photo{position:relative;aspect-ratio:456/314;border-radius:18px;overflow:hidden;background:#fff}
+.photo .pimg{position:absolute;max-width:none;height:154.49%;left:-4.73%;top:-26.53%;width:106.38%}
+.photo .cover-art{position:absolute;pointer-events:none}
+.photo .pfit{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mbody{display:flex;flex-direction:column;gap:16px;padding:20px 20px 16px}
+.mtext{margin:0;font-size:18px;line-height:26px;color:rgba(59,36,64,.78);white-space:pre-line}
+.promo{display:flex;flex-direction:column;gap:8px}
+.promo[hidden]{display:none}
+.coderow{display:flex;gap:10px;align-items:center}
+.code{height:46px;padding:0 16px;border-radius:14px;background:var(--butter);border:1.5px dashed rgba(100,67,180,.58);display:grid;place-items:center;
+  font-family:var(--f-head);font-weight:800;font-size:22px;letter-spacing:.44px;color:var(--violet)}
+.code.flash{animation:flash .7s ease}
+.copybtn{height:46px;padding:0 16px;border:0;border-radius:999px;background:var(--sky);cursor:pointer;font-weight:600;font-size:15px;color:var(--ink);
+  box-shadow:0 3px 0 rgba(59,36,64,.18);transition:transform .15s,box-shadow .15s,background .2s}
+.copybtn:hover{transform:translateY(-1px);box-shadow:0 4px 0 rgba(59,36,64,.18)}
+.copybtn:active{transform:translateY(3px);box-shadow:0 0 0 rgba(59,36,64,.18)}
+.copybtn.done{background:var(--butter)}
+.terms{margin:0;font-size:14px;line-height:20px;color:rgba(59,36,64,.78)}
+.go{height:50px;border-radius:999px;background:var(--violet);color:var(--paper);display:grid;place-items:center;text-decoration:none;font-weight:600;font-size:17px;
+  transition:transform .2s var(--ease-spring),background .2s}
+.go:hover{transform:translateY(-2px) scale(1.01);background:#563A9E}
+.go:active{transform:translateY(1px)}
+.modal.show .stag{animation:rise .7s var(--ease-spring) both;animation-delay:calc(var(--k) * 60ms + 120ms)}
+/* декор окна */
+.mdeco{position:absolute;pointer-events:none;opacity:0;transition:opacity .4s}
+.modal.show .mdeco{opacity:1}
+.m-big{left:290px;top:-211px;width:348.81px;height:367.24px;z-index:1}
+.m-big img{position:absolute;left:48.4px;top:39.1px;width:252px;height:289px;transform:rotate(24.38deg)}
+.m-low{left:-100px;top:646px;width:252px;height:289px;z-index:1}
+.m-small{left:-100px;top:654px;width:93.88px;height:91.88px;z-index:3}
+.m-small img{position:absolute;left:15.9px;top:10.4px;width:62px;height:71px;transform:rotate(-54.04deg)}
+.modal.show .m-big{animation:spinIn 1s var(--ease-spring) both}
+.modal.show .m-low{animation:spinIn 1s var(--ease-spring) .1s both}
+.m-garland{left:188px;top:-43.74px;width:265.961px;height:155.889px;z-index:4}
+.m-garland img{position:absolute;inset:0;width:100%;height:100%}
+.m-garland .fill{position:absolute;inset:0}
+.modal.show .m-garland{animation:drop .9s var(--ease-spring) .15s both}
+
+/* ---------- тост, демо, конфетти ---------- */
+.toast{position:fixed;z-index:60;left:50%;bottom:28px;transform:translate(-50%,140%);background:var(--ink);color:var(--paper);font-weight:400;font-size:16px;
+  padding:14px 22px;border-radius:999px;transition:transform .45s var(--ease-spring),opacity .2s,visibility .45s;white-space:nowrap;box-shadow:0 10px 24px rgba(33,25,52,.3);opacity:0;visibility:hidden}
+.toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
+.demo{position:fixed;z-index:40;right:18px;bottom:18px;display:flex;align-items:center;gap:6px;background:rgba(255,249,241,.92);backdrop-filter:blur(6px);
+  padding:8px 10px;border-radius:999px;box-shadow:0 6px 18px rgba(59,36,64,.15);font-size:13px}
+.demo span{padding:0 6px;opacity:.7}
+.demo button{width:28px;height:28px;border-radius:50%;border:0;cursor:pointer;background:transparent;font-weight:600;font-size:13px}
+.demo button[aria-pressed="true"]{background:var(--violet);color:#fff}
+.bit{position:fixed;z-index:45;pointer-events:none;border-radius:50%}
+
+/* ---------- анимации ---------- */
+@keyframes drop{from{opacity:0;transform:translateY(-46px) rotate(var(--r0,-6deg)) scale(.9)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes swing{0%,100%{rotate:calc(var(--a,4deg) * -1)}50%{rotate:var(--a,4deg)}}
+@keyframes shimmer{0%,100%{filter:hue-rotate(0deg)}50%{filter:hue-rotate(-14deg)}}
+@keyframes spinIn{from{opacity:0;scale:.4;rotate:-90deg}to{opacity:1;scale:1;rotate:0deg}}
+@keyframes wobble{0%,70%,100%{transform:rotateY(0)}76%{transform:rotateY(-14deg)}82%{transform:rotateY(-4deg)}88%{transform:rotateY(-10deg)}94%{transform:rotateY(0)}}
+@keyframes tag{0%,100%{transform:rotate(0) scale(1)}50%{transform:rotate(-3deg) scale(1.06)}}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px) rotate(-1deg)}40%,60%{transform:translateX(7px) rotate(1deg)}}
+@keyframes bow{0%,78%,100%{rotate:0deg;scale:1}84%{rotate:-9deg;scale:1.06}90%{rotate:7deg}95%{rotate:-3deg}}
+@keyframes treeSway{0%,100%{rotate:0deg}50%{rotate:var(--ta,2deg)}}
+@keyframes flash{0%{transform:scale(1)}35%{transform:scale(1.08);background:#fff}100%{transform:scale(1)}}
+
+/* ---------- узкие экраны ---------- */
+@media (max-width:899px){
+  .stage{width:auto;height:auto;zoom:1;overflow:visible;padding-bottom:110px}
+  .hero{position:relative;height:calc(440px * var(--hz,1));overflow:hidden}
+  .hero-in{position:absolute;left:0;top:0;width:720px;height:440px;zoom:var(--hz,1)}
+  .star-far{display:none}
+  .copy{position:relative;left:auto;top:auto;width:auto;padding:0 20px}
+  .copy h1{font-size:52px;line-height:52px}
+  .copy p{width:auto;font-size:17px;line-height:25px}
+  .copy .p1{margin-top:16px}.copy .p2{margin-top:20px}.copy .cta{margin-top:20px}
+  .board{position:relative;left:auto;top:auto;margin:28px auto 0;width:379.66px;zoom:var(--bz,1);
+    grid-template-columns:repeat(2,182.83px);grid-template-rows:none;grid-auto-rows:198.92px;
+    grid-template-areas:"t1 t5" "t2 t2" "t3 t4" "t3 t4" "t6 t7" "t9 t8" "t10 t10" "t10 t10"}
+  .mwrap{padding:70px 12px 110px}
+  .demo{left:10px;right:10px;justify-content:center;flex-wrap:wrap;border-radius:18px}
+  .demo span{width:100%;text-align:center}
+  .toast{white-space:normal;text-align:center;width:calc(100% - 32px);bottom:120px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<main class="stage" id="stage">
+  <!-- дальние звёзды (под окошками) -->
+  <img class="abs deco star-far" style="left:506px;top:806px;width:214px;height:154px" src="img/fig/star-yellow.svg" alt="">
+  <img class="abs deco star-far" style="left:1227px;top:4px;width:214px;height:154px" src="img/fig/star-yellow.svg" alt="">
+
+  <section class="hero" aria-label="НЭН · адвент-календарь">
+    <div class="hero-in">
+      <!-- переливающаяся звезда -->
+      <div class="abs deco px" style="left:324px;top:76px;width:109.293px;height:108.57px;--depth:-10">
+        <div class="abs" style="left:14.82px;top:15.97px;width:79.66px;height:76.629px;transform:rotate(35.29deg)">
+          <img class="fill shimmer" src="img/fig/hero-star-iris.svg" alt=""><div class="fill grain" style="--m:url(img/fig/hero-star-iris.svg)"></div></div>
+      </div>
+      <!-- переливающийся шар сверху: висит из-за края экрана -->
+      <div class="abs deco px" id="irisRig" style="left:243px;top:-34px;width:167px;height:181px;--depth:-6">
+        <div class="fill" id="bIris" style="transform-origin:83.5px 0">
+          <img class="abs" style="left:70px;top:0;width:27px;height:21px" src="img/fig/hero-cap-a.svg" alt="">
+          <img class="abs shimmer" style="left:0;top:13px;width:167px;height:168px" src="img/fig/hero-ball-iris.svg" alt="">
+          <div class="abs grain" style="left:0;top:13px;width:167px;height:168px;--m:url(img/fig/hero-ball-iris.svg)"></div>
+          <i class="grab" style="left:6px;top:19px;width:155px;height:156px"></i>
+        </div>
+      </div>
+      <img class="abs deco hero-part px" style="--depth:-14" src="img/fig/hero-g-star1.svg" alt="">
+      <!-- гирлянда-верёвка; шар с логотипом и сосулька висят на ней -->
+      <div class="abs deco hero-part px" id="heroRig" style="--depth:-6">
+        <svg class="rope" viewBox="0 0 680.864 524.855" preserveAspectRatio="none" aria-hidden="true"><path d="M71.9151 72.4278C167.438 178.328 307.048 207.745 412.858 87.1362C496.624 -8.4683 398.162 -34.9434 359.953 75.3695C320.274 200.391 548.207 173.916 679 87.1362" stroke="#7564AF" stroke-width="6.74276" fill="none"/></svg>
+        <div class="fill" id="bLogo" style="transform-origin:159.25px 137.4px">
+          <img class="fill shimmer" src="img/fig/hero-g-ball.svg" alt="НЭН"><div class="fill grain" style="--m:url(img/fig/hero-g-ball.svg)"></div>
+          <i class="grab" style="left:12px;top:164.63px;width:300.64px;height:300.64px"></i>
+        </div>
+        <div class="abs" id="bIcicle" style="left:411px;top:163.39px;width:76px;height:230px;transform-origin:37px 0">
+          <img class="abs" style="left:24px;top:0;width:26px;height:20px" src="img/fig/hero-cap-b.svg" alt="">
+          <img class="abs shimmer" style="left:0;top:12px;width:76px;height:218px" src="img/fig/hero-icicle.svg" alt="">
+          <div class="abs grain" style="left:0;top:12px;width:76px;height:218px;--m:url(img/fig/hero-icicle.svg)"></div>
+          <i class="grab" style="left:8px;top:14px;width:60px;height:210px;border-radius:30px"></i>
+        </div>
+      </div>
+      <img class="abs deco hero-part px" style="--depth:-16" src="img/fig/hero-g-star2.svg" alt="">
+    </div>
+  </section>
+
+  <div class="abs copy">
+    <h1 class="reveal" style="--rd:.15s">Адвент-календарь</h1>
+    <p class="p1 reveal" style="--rd:.3s">Каждый день новые подарки и скидки.<br>Узнай, что тебя ждёт сегодня!</p>
+    <p class="p2 reveal" style="--rd:.45s">Новый год совсем-совсем близко,<br>уже пора выбрать, что дарить.<br>А ты всё ещё не знаешь?</p>
+    <p class="cta reveal" style="--rd:.6s">Сейчас поможем. Открывай ячейку <span class="arrow">→</span></p>
+  </div>
+
+  <section class="abs board" id="board" aria-label="Окошки адвент-календаря"></section>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="mwrap"><div class="mstage">
+    <div class="mdeco m-big"><img src="img/fig/m-spark-big.svg" alt=""></div>
+    <div class="mdeco m-low"><img src="img/fig/m-spark.svg" alt="" style="width:252px;height:289px"></div>
+    <div class="mdeco m-small"><img src="img/fig/m-spark-small.svg" alt=""></div>
+    <article class="card">
+      <div class="cover">
+        <div class="mhead stag" style="--k:0">
+          <span class="mpill" id="mPartner">Philips</span>
+          <button class="mclose" id="mClose" aria-label="Закрыть">×</button>
+        </div>
+        <h2 id="mTitle" class="stag" style="--k:1">-20% на товары по ссылке</h2>
+        <div class="photo stag" id="mPhoto" style="--k:2"></div>
+      </div>
+      <div class="mbody">
+        <p class="mtext stag" id="mText" style="--k:3"></p>
+        <div class="promo stag" id="mPromo" style="--k:4">
+          <div class="coderow"><span class="code" id="mCode">АВЕНТ20</span><button class="copybtn" id="mCopy">скопировать</button></div>
+          <p class="terms" id="mTerms"></p>
+        </div>
+        <a class="go stag" id="mGo" style="--k:5" href="#" target="_blank" rel="noopener">Перейти к подарку</a>
+      </div>
+    </article>
+    <div class="mdeco m-garland" id="mRig" aria-hidden="true">
+      <svg class="rope" viewBox="0 0 265.961 155.889" preserveAspectRatio="none"><path d="M3.41071 31.4941C44.5709 77.1259 104.728 89.8014 150.321 37.8318C186.415 -3.3636 143.989 -14.7716 127.524 32.7616C110.427 86.6325 208.642 75.2246 265 37.8318" stroke="#7564AF" stroke-width="3.47554" fill="none"/></svg>
+      <div class="fill" id="bM1" style="transform-origin:25.85px 50.86px"><img src="img/fig/m-g-ball1.svg" alt=""><div class="fill grain" style="--m:url(img/fig/m-g-ball1.svg)"></div><i class="grab" style="left:0;top:54.74px;width:54.3px;height:54.3px"></i></div>
+      <div class="fill" id="bM2" style="transform-origin:89.84px 71.98px"><img src="img/fig/m-g-ball2.svg" alt=""><div class="fill grain" style="--m:url(img/fig/m-g-ball2.svg)"></div><i class="grab" style="left:62.69px;top:76.14px;width:54.3px;height:54.3px"></i></div>
+      <div class="fill" id="bM3" style="transform-origin:220.5px 56.08px"><img src="img/fig/m-g-icicle.svg" alt=""><div class="fill grain" style="--m:url(img/fig/m-g-icicle.svg)"></div><i class="grab" style="left:204px;top:61px;width:33.6px;height:94.9px;border-radius:16px"></i></div>
+    </div>
+  </div></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="demo" id="demo"><span>демо: сегодня окошко</span></div>
+
+<script>
+/* ---------- окошки: оформление по макету Figma ---------- */
+const F = 'img/fig/';
+const CELLS = [
+  {d:1, area:'t1', w:182.83, h:198.92, bg:'#FCFFB2', num:'#C5307A', back:'#F3F3B8', icon:'icon-1.svg', art:`
+    <img class="abs" style="left:34px;top:57px;width:166px;height:193px" src="${F}w1-star.svg" alt="">
+    <img class="abs" style="left:164.13px;top:60.46px;width:37.86px;height:43.71px;transform:rotate(12deg)" src="${F}w1-spark.svg" alt="">`},
+  {d:2, grainy:true, area:'t2', w:379.67, h:198.92, bg:'linear-gradient(137deg,#FFCAD1 0%,#F9B5E9 42%,#C7B4EE 78%,#9DB1EE 120%)', num:'#6443B4', back:'#F2D6EE', icon:'icon-2.svg', art:`
+    <div class="rib" style="--rib:#D3EEFF;left:79px;top:0;width:12px;height:199px"></div>
+    <div class="rib" style="--rib:#D3EEFF;left:0;top:117.16px;width:380px;height:12px"></div>
+    <img class="bow" style="left:38.17px;top:90.16px;width:91.73px;height:66.26px;transform:rotate(180deg)" src="${F}w2-bow.svg" alt="">`},
+  {d:3, area:'t3', w:182.83, h:411.84, bg:'#E74895', num:'#FFF9F1', back:'#F29BC4', icon:'icon-3.svg', art:`
+    <img class="ill" style="left:-5px;top:60px;width:197px;height:350.22px" src="${F}ill-w3-tree.png" alt="Дети наряжают ёлку">`},
+  {d:4, numFirst:true, grainy:true, area:'t4', w:182.83, h:411.84, bg:'linear-gradient(147deg,#FFCAD1 36.65%,#F9B5E9 42.34%,#9DB1EE 121.34%)', num:'#6443B4', back:'#F2D6EE', icon:'icon-4.svg', art:`
+    <img class="ill" style="left:0;top:28.05px;width:216px;height:383.79px" src="${F}ill-w4-hat.png" alt="Человек в новогодней шапке с подарком">`},
+  {d:5, numFirst:true, area:'t5', w:182.83, h:198.92, bg:'#FCFFB2', num:'#C5307A', back:'#F3F3B8', icon:'icon-5.svg', art:`
+    <img class="ill" style="left:.17px;top:-37.91px;width:185px;height:328px" src="${F}ill-w5-mom.png" alt="Бабушка дарит подарок малышу">`},
+  {d:6, grainy:true, area:'t6', w:182.83, h:198.92, bg:'linear-gradient(to bottom,#FCFFB2,#D7B3EB)', num:'#6443B4', back:'#EEDDF0', icon:'icon-6.svg', art:`
+    <div class="ornament">
+      <div class="abs" style="left:90.34px;top:0;width:2px;height:55px;background:#9C87D9"></div>
+      <div class="abs" style="left:78.34px;top:50px;width:26px;height:18px;border-radius:5px;background:#9C87D9"></div>
+      <img class="abs" style="left:35.34px;top:62px;width:112px;height:112px" src="${F}w6-ball.svg" alt="">
+      <img class="abs" style="left:85px;top:91px;width:57px;height:65px" src="${F}w6-spark.svg" alt="">
+    </div>`},
+  {d:7, numFirst:true, area:'t7', w:182.83, h:198.92, bg:'#E74895', num:'#FFF9F1', back:'#F29BC4', icon:'icon-7.svg', art:`
+    <div class="rib" style="--rib:#FCFFB2;left:.17px;top:117.16px;width:183px;height:12px"></div>
+    <img class="bow" style="left:57.17px;top:103.16px;width:69.63px;height:52.5px;--dl:-1.6s" src="${F}w7-bow.svg" alt="">`},
+  {d:8, area:'t8', w:182.83, h:198.92, bg:'#FCFFB2', num:'#C5307A', back:'#F3F3B8', icon:'icon-3.svg', art:`
+    <div class="abs" style="left:76.17px;top:194.24px;width:30px;height:52px;border-radius:3px;background:#E74895"></div>
+    <div class="tier" style="left:28.17px;top:93.24px;width:286px;height:161px;--ta:1.2deg;--dl:-.6s"><img class="abs" style="left:9.24%;right:9.24%;top:1.23%;bottom:25%;width:81.52%;height:73.77%" src="${F}w8-tier3.svg" alt=""></div>
+    <div class="tier" style="left:63.17px;top:5.24px;width:215px;height:166px;--ta:2deg;--dl:-.3s"><img class="abs" style="left:9.01%;top:2.02%;width:81.98%;height:72.98%" src="${F}w8-tier2.svg" alt=""></div>
+    <div class="tier" style="left:96.17px;top:-65.76px;width:150px;height:145px;--ta:3deg"><img class="abs" style="left:9.23%;top:3.28%;width:81.54%;height:71.72%" src="${F}w8-tier1.svg" alt=""></div>`},
+  {d:9, numFirst:true, area:'t9', w:182.83, h:198.92, bg:'#E74895', num:'#FFF9F1', back:'#F29BC4', icon:'icon-4.svg', art:`
+    <img class="ill" style="left:5px;top:-10.76px;width:186px;height:330px" src="${F}ill-w9-santa.png" alt="Дед Мороз с подарком">`},
+  {d:10, numFirst:true, area:'t10', w:379.67, h:411.84, bg:'#9C87D9', num:'#FFF9F1', back:'#D9CFF2', inside:'inside-w10.png', art:`
+    <div class="abs" style="left:-18.66px;top:-1.84px;width:332.73px;height:315.01px"><img class="abs" style="left:52.63px;top:26.17px;width:227.47px;height:262.66px;transform:rotate(-65.86deg)" src="${F}w10-star3.svg" alt=""></div>
+    <div class="abs" style="left:74.75px;top:-35.44px;width:364px;height:364px"><img class="abs mama-ball" style="left:14.99px;top:14.99px;width:334.02px;height:334.02px;object-fit:cover;transform:rotate(5.4deg)" src="${F}mama-ball.png" alt="Мама-опоссум с тройняшками в ёлочном шаре"></div>
+    <div class="abs" style="left:299.34px;top:184.16px;width:110.92px;height:120.55px"><img class="abs" style="left:11.56px;top:9.59px;width:87.8px;height:101.38px;transform:rotate(14.91deg)" src="${F}w10-star2.svg" alt=""></div>
+    <div class="abs" style="left:-28.66px;top:168.16px;width:72.67px;height:75.53px"><img class="abs" style="left:11.16px;top:8.69px;width:50.36px;height:58.15px;transform:rotate(-29.97deg)" src="${F}w10-star1.svg" alt=""></div>
+    <img class="abs" style="left:233px;top:-77.35px;width:218.37px;height:90.08px" src="${F}w10-loop.svg" alt="">
+    <div class="final t">С наступающим<br>Новым Годом!</div>
+    <div class="final s">от семьи НЭН</div>`}
+];
+
+/* ---------- содержимое окошек: «Адвент 2026 — все тексты» (03.12.2026), порядок условный ---------- */
+const GIFTS = {
+  1:{partner:'Диван.ру', title:'3000 бонусов на покупку', photo:'img/products/divan-pled.avif', photoAlt:'Плед divan.ru',
+     text:'Плед divan.ru — подарок близким или себе. Для новогодних фильмов всей семьей, вечеров вдвоем или просто чтобы укрыться и почитать перед сном.',
+     code:'HAPPY27', terms:'Для новых пользователей программы лояльности диван.клуб. Списать можно до 15% от стоимости заказа. Срок действия промокода до 31.01.27',
+     link:'https://www.divan.ru/landing/new-year-gifts?utm_source=marcom&utm_medium=smi&utm_campaign=advent'},
+  2:{partner:'Herbarus', title:'-15% на весь ассортимент', photo:'img/products/herbarus.jpg', photoAlt:'Подарочный набор чая Herbarus: 90 пакетиков, 15 вкусов',
+     text:'Подарочный набор от Herbarus — это 90 пакетиков и целых 15 вкусов, включая три новогодних, а еще согревающие послания и подарки внутри. Все для уютных чайных пауз в декабре.',
+     code:'HBRSNEN15', terms:'Срок действия промокода до 07.01.27',
+     link:'https://ozon.ru/product/podarochnyy-nabor-chaya-v-paketikah-chay-assorti-herbarus-kollektsiya-zabota-shar-90-paketikov-5872063180/?at=1n2s1Ojk2f9_xqrSlZEP6AABlAiuIwSP&hs=1&utm_campaign=vendor_org_1570570_n-e-n&utm_medium=online&utm_source=pr'},
+  3:{partner:'Philips', title:'-20% на товары по ссылке', photo:F+'philips-avent.png', crop:true, photoAlt:'Молокоотсос, бутылочки и поильник Philips Avent',
+     text:'Забота о малыше складывается из тысячи маленьких дел. Молокоотсосы, бутылочки и поильники Philips Avent помогают разделить их с близкими.',
+     code:'АВЕНТ20', terms:'Срок действия промокода до 31.12.26',
+     link:'https://www.detmir.ru/catalog/index/name/philips_av072012_action/?page=2&utm_source=nen&utm_medium=special&utm_campaign=philips_advent&pid=nen&c=philips_advent&is_retargeting=true&af_reengagement_window=7d&af_force_deeplink=true&af_inactivity_window=3d'},
+  4:{partner:'БОГР', title:'Тренажёр внимания без гаджетов', photo:'img/products/bogr-trainer.jpg', photoAlt:'Интерактивный тренажёр Abumba на основе таблиц Шульте',
+     text:'Тренажер на основе таблиц Шульте превращает развитие внимания, памяти и мышления в увлекательную игру без гаджетов.',
+     link:'https://ozon.onelink.me/SNMZ/doqx7nih'},
+  5:{partner:'БОГР', title:'Мягкая выдра OTTO', photo:'img/products/bogr-otto.jpg', photoAlt:'Мягкая выдра OTTO с проектором подводного мира',
+     text:'Мягкая выдра OTTO реагирует на плач, включает программу засыпания и проецирует подвижный подводный мир для малыша.',
+     link:'https://ozon.ru/product/muzykalnaya-myagkaya-igrushka-proektor-zazu-vydra-otto-dlya-malyshey-812144475/?hs=1&utm_campaign=vendor_org_4584_detyam&utm_content=december&utm_medium=refferal&utm_source=nen_adventus&utm_term=otto'},
+  6:{partner:'SOLZAO', title:'-10% на всю продукцию', photo:'img/products/solzao.jpg', photoAlt:'Гель для душа SOLZAO Sugar Head, 400 мл',
+     text:'Иногда для хорошего настроения нужно совсем немного: теплый душ и любимый аромат. SOLZAO с нотами карамели и бразильского ореха поможет создать такой момент.',
+     code:'SOLZAO10', terms:'Срок действия промокода до 31.12.26',
+     link:'https://www.ozon.ru/highlight/dopolnitelnaya-skidka-10-5225063/?utm_campaign=vendor_org_223103&utm_medium=blog&utm_source=site&utm_term=game'},
+  7:{partner:'НЭН', title:'Курс «Вместо „Перестань немедленно“»', btn:'Перейти к курсу',
+     text:'Почему ребенок не слушается, устраивает истерики и будто не слышит просьб?\nВ курсе «Вместо „Перестань немедленно“» мы собрали практические упражнения, готовые фразы и памятки для родителей, которые помогут лучше понимать поведение ребенка, находить общий язык и справляться со сложными ситуациями без бесконечных запретов и конфликтов'},
+  8:{partner:'НЭН', title:'Курс «Развитие ребенка от рождения до года»', btn:'Перейти к курсу',
+     text:'Почему малыш плачет, когда ждать первых зубов, как наладить сон и когда вводить прикорм? В курсе «Развитие ребенка от рождения до года» разбираем сон, кормление, здоровье и безопасность малыша с опорой на доказательные знания. Без мифов, лишних покупок и советов из серии «а вот у нас было так».'},
+  9:{partner:'НЭН', title:'Курс про беременность и роды', btn:'Перейти к курсу',
+     text:'Как подготовиться к родам, что взять с собой в роддом, какие покупки действительно нужны и чего ждать после рождения малыша? В курсе НЭН собрали проверенные знания без мифов, страшилок и непрошеных советов.'},
+  10:{partner:'Балансити', title:'Скидка на первую консультацию',
+     text:'Как поддержать ребенка, справиться с тревогой или наладить отношения в семье? Балансити помогает детям, подросткам и родителям находить ответы на непростые вопросы вместе с профессиональными психологами.'}
+};
+
+// градиенты с мягким шумом: шум лежит в самом фоне, под рисунком
+const bgOf=c=>c.grainy?`var(--noise-soft) 0 0/180px 180px, ${c.bg};background-blend-mode:soft-light,normal`:c.bg;
+const board=document.getElementById('board');
+CELLS.forEach((c,i)=>{
+  const el=document.createElement('button');
+  el.className='cell c'+c.d;
+  el.style.gridArea=c.area; el.style.setProperty('--i',i);
+  el.style.setProperty('--r0',((i%2?1:-1)*(3+i%4))+'deg'); el.style.setProperty('--hr',(i%2?.8:-.8)+'deg');
+  el.style.setProperty('--back',c.back);
+  el.dataset.day=c.d;
+  const ico = c.inside ? `<img class="ico" src="${F}${c.inside}" alt="">` : `<img class="ico" src="${F}${c.icon}" alt="">`;
+  // порядок слоёв как в макете: где-то цифра под рисунком, где-то над ним
+  const num = `<span class="num" style="color:${c.num}">${c.d}</span>`;
+  el.innerHTML=`<div class="lift">
+    <div class="inside">${ico}<b>окошко ${c.d}</b></div>
+    <div class="door">
+      <div class="face front" style="background:${bgOf(c)}">${c.numFirst?num+c.art:c.art+num}<span class="tag">открыть</span></div>
+      <div class="face back"></div>
+    </div></div>`;
+  el.addEventListener('click',()=>onCell(el,c.d));
+  board.appendChild(el);
+});
+
+/* ---------- состояние ---------- */
+let today = Math.min(10,Math.max(1,+new URLSearchParams(location.search).get('day')||4));
+const KEY='nen-advent-opened';
+let opened=new Set();
+try{opened=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify([...opened]))}catch(e){}}
+function plural(n){const a=n%10,b=n%100;if(a===1&&b!==11)return'день';if(a>=2&&a<=4&&(b<10||b>=20))return'дня';return'дней'}
+function apply(){
+  document.querySelectorAll('.cell').forEach(el=>{
+    const d=+el.dataset.day; el.classList.remove('avail','today','future','open');
+    const st = d>today ? 'future' : opened.has(d) ? 'open' : d===today ? 'today' : 'avail';
+    el.classList.add(st);
+    el.querySelector('.tag').textContent = st==='today' ? 'сегодня' : 'открыть';
+    el.setAttribute('aria-label',`Окошко ${d}`+({open:', открыто',today:', сегодня, можно открыть',avail:', можно открыть',future:', ещё закрыто'})[st]);
+  });
+  document.querySelectorAll('#demo button').forEach(b=>b.setAttribute('aria-pressed',+b.textContent===today));
+}
+function onCell(el,d){
+  if(d>today){
+    el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+    const n=d-today; toast(`Ещё рано: окошко ${d} откроется через ${n} ${plural(n)}`); return;
+  }
+  if(!opened.has(d)){
+    opened.add(d); save(); el.classList.remove('today','avail'); el.classList.add('open'); burst(el);
+    setTimeout(()=>openModal(d),800); return;
+  }
+  openModal(d);
+}
+
+/* ---------- окно подарка ---------- */
+const modal=document.getElementById('modal'), $=id=>document.getElementById(id);
+let lastFocus=null;
+function openModal(d){
+  const g=GIFTS[d], c=CELLS[d-1];
+  $('mPartner').textContent=g.partner;
+  $('mTitle').textContent=g.title; $('mTitle').classList.toggle('long',g.title.length>26);
+  $('mText').textContent=g.text;
+  const ph=$('mPhoto'); ph.innerHTML=''; ph.style.cssText='--k:2;background:#fff';
+  if(g.photo){ ph.innerHTML=`<img class="${g.crop?'pimg':'pfit'}" src="${g.photo}" alt="${g.photoAlt||''}">`; }
+  else {
+    // обложка из рисунка этого окошка
+    ph.style.cssText='--k:2;background:'+bgOf(c);
+    const k=Math.min(456/c.w,314/c.h), art=document.createElement('div');
+    art.className='cover-art'; art.innerHTML=c.art;
+    art.style.cssText=`width:${c.w}px;height:${c.h}px;zoom:${k};left:${(456/k-c.w)/2}px;top:${(314/k-c.h)/2}px`;
+    ph.appendChild(art);
+  }
+  $('mPromo').hidden=!g.code;
+  if(g.code){ $('mCode').textContent=g.code; $('mTerms').textContent=g.terms||''; resetCopy(); }
+  const go=$('mGo'); go.textContent=g.btn||'Перейти к подарку';
+  if(g.link){ go.href=g.link; go.removeAttribute('data-missing'); } else { go.href='#'; go.dataset.missing='1'; }
+  lastFocus=document.activeElement;
+  modal.classList.add('show'); modal.scrollTop=0; $('mClose').focus({preventScroll:true});
+}
+function closeModal(){ if(!modal.classList.contains('show'))return; modal.classList.remove('show'); lastFocus&&lastFocus.focus({preventScroll:true}); }
+$('mClose').onclick=closeModal;
+modal.addEventListener('click',e=>{if(e.target===modal||e.target.classList.contains('mwrap'))closeModal()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+$('mGo').addEventListener('click',e=>{ if(e.currentTarget.dataset.missing){ e.preventDefault(); toast('Ссылку добавим, когда её пришлют'); } });
+let ct;
+function resetCopy(){ clearTimeout(ct); $('mCopy').textContent='скопировать'; $('mCopy').classList.remove('done'); }
+$('mCopy').onclick=async()=>{
+  const code=$('mCode').textContent;
+  try{ await navigator.clipboard.writeText(code); }catch(e){ const t=document.createElement('textarea'); t.value=code; document.body.appendChild(t); t.select(); try{document.execCommand('copy')}catch(_){} t.remove(); }
+  $('mCopy').textContent='скопировано ✓'; $('mCopy').classList.add('done');
+  $('mCode').classList.remove('flash'); void $('mCode').offsetWidth; $('mCode').classList.add('flash');
+  ct=setTimeout(resetCopy,1800);
+};
+
+let tt; const toastEl=$('toast');
+function toast(t){toastEl.textContent=t;toastEl.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('show'),2400)}
+
+/* ---------- конфетти ---------- */
+const COLORS=['#6443B4','#E74895','#FCFFB2','#D3EEFF','#9C87D9','#F9B5E9','#C5307A'];
+function burst(el){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const r=el.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+  for(let i=0;i<28;i++){
+    const b=document.createElement('div'); b.className='bit';
+    const s=6+Math.random()*10; b.style.cssText=`left:${cx}px;top:${cy}px;width:${s}px;height:${s}px;background:${COLORS[i%COLORS.length]}`;
+    if(i%4===0) b.style.borderRadius='3px';
+    document.body.appendChild(b);
+    const a=Math.random()*Math.PI*2, v=90+Math.random()*170;
+    b.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:1},
+               {transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v-60}px) scale(1) rotate(${Math.random()*360}deg)`,opacity:1,offset:.6},
+               {transform:`translate(${Math.cos(a)*v*1.2}px,${Math.sin(a)*v+120}px) scale(.8) rotate(${Math.random()*540}deg)`,opacity:0}],
+              {duration:1300+Math.random()*500,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>b.remove();
+  }
+}
+
+/* ---------- масштаб под экран и параллакс фона ---------- */
+const stage=$('stage'), root=document.documentElement;
+function fit(){
+  const W=innerWidth, H=innerHeight;
+  if(W>=900){ stage.style.setProperty('--z',Math.min(W/1440,Math.max(H,720)/973)); }
+  else { root.style.setProperty('--hz',Math.min(1,W/700)); root.style.setProperty('--bz',Math.min(1.25,(W-32)/379.66)); }
+  root.style.setProperty('--mz',Math.min(1,(W-24)/520,Math.max(.72,(H-60)/900)));
+}
+fit(); addEventListener('resize',fit);
+if(matchMedia('(pointer:fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+  addEventListener('pointermove',e=>{
+    if(LIVE.busy()) return; // пока тянем шарик, фон не уезжает
+    root.style.setProperty('--mx',(e.clientX/innerWidth-.5).toFixed(3));
+    root.style.setProperty('--my',(e.clientY/innerHeight-.5).toFixed(3));
+  });
+}
+
+/* ---------- живая гирлянда: шарик можно дёрнуть кликом или потянуть мышью, верёвка тянется следом ---------- */
+const LIVE=(()=>{
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches, HZ=240;
+  // точки вдоль пути «M x y C …» с равным шагом по длине
+  function sample(d,h){
+    const v=d.match(/-?\d*\.?\d+/g).map(Number), pts=[[v[0],v[1]]];
+    let x0=v[0],y0=v[1];
+    for(let i=2;i+5<v.length;i+=6){
+      const [x1,y1,x2,y2,x3,y3]=v.slice(i,i+6);
+      for(let k=1;k<=64;k++){const t=k/64,u=1-t,a=u*u*u,b=3*u*u*t,c=3*u*t*t,e=t*t*t;
+        pts.push([a*x0+b*x1+c*x2+e*x3,a*y0+b*y1+c*y2+e*y3]);}
+      x0=x3;y0=y3;
+    }
+    const acc=[0];
+    for(let i=1;i<pts.length;i++) acc.push(acc[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+    const L=acc[acc.length-1], n=Math.round(L/h)+1, out=[];
+    for(let k=0,j=0;k<n;k++){
+      const w=L*k/(n-1); while(j<pts.length-2&&acc[j+1]<w) j++;
+      const f=Math.min(1,(w-acc[j])/((acc[j+1]-acc[j])||1));
+      out.push([pts[j][0]+(pts[j+1][0]-pts[j][0])*f,pts[j][1]+(pts[j+1][1]-pts[j][1])*f]);
+    }
+    return {pts:out,h:L/(n-1)};
+  }
+  // верёвка: смещения узлов от исходной формы, концы закреплены
+  function rope(path,o){
+    const {pts,h}=sample(path.getAttribute('d'),o.h), n=pts.length, F=()=>new Float64Array(n);
+    return {path,n,rx:pts.map(p=>p[0]),ry:pts.map(p=>p[1]),ux:F(),uy:F(),vx:F(),vy:F(),ax:F(),ay:F(),fx:F(),fy:F(),ix:F(),iy:F(),
+      k:55,T:(o.wave/h)**2,c:2.4,amp:calm?0:o.amp,per:o.per};
+  }
+  function ropeStep(r,dt){
+    const {n,ux,uy,vx,vy,ax,ay,fx,fy,k,T,c}=r;
+    for(let i=1;i<n-1;i++){
+      ax[i]=-k*ux[i]+T*(ux[i-1]-2*ux[i]+ux[i+1])-c*vx[i]+fx[i];
+      ay[i]=-k*uy[i]+T*(uy[i-1]-2*uy[i]+uy[i+1])-c*vy[i]+fy[i];
+    }
+    for(let i=1;i<n-1;i++){vx[i]+=ax[i]*dt; vy[i]+=ay[i]*dt; ux[i]+=vx[i]*dt; uy[i]+=vy[i]*dt; fx[i]=0; fy[i]=0;}
+  }
+  function ropeIdle(r,t){
+    const w=2*Math.PI/r.per;
+    for(let i=0;i<r.n;i++){const s=Math.sin(Math.PI*i/(r.n-1)); r.iy[i]=r.amp*s*Math.sin(w*t); r.ix[i]=r.amp*.4*s*Math.sin(w*.73*t+1.3);}
+  }
+  function ropeDraw(r){
+    const n=r.n, X=i=>r.rx[i]+r.ix[i]+r.ux[i], Y=i=>r.ry[i]+r.iy[i]+r.uy[i], f=v=>v.toFixed(2);
+    let d='M'+f(X(0))+' '+f(Y(0));
+    for(let i=0;i<n-1;i++){
+      const a=Math.max(0,i-1), b=Math.min(n-1,i+2);
+      d+='C'+f(X(i)+(X(i+1)-X(a))/6)+' '+f(Y(i)+(Y(i+1)-Y(a))/6)+' '+f(X(i+1)-(X(b)-X(i))/6)+' '+f(Y(i+1)-(Y(b)-Y(i))/6)+' '+f(X(i+1))+' '+f(Y(i+1));
+    }
+    r.path.setAttribute('d',d);
+  }
+  // шарик-маятник: hx,hy — точка подвеса, cx,cy — центр (координаты рига), w — собственная частота, max — предел наклона
+  function ball(rig,el,o){
+    const b=Object.assign({el,rig,th:0,om:0,ux:0,uy:0,vx:0,vy:0,thT:0,uTx:0,uTy:0,held:false,ph:Math.random()*6.28},o), r=rig.rope;
+    b.len=Math.hypot(o.cx-o.hx,o.cy-o.hy);
+    if(calm) b.amp=0;
+    if(r){
+      let best=1e9;
+      for(let i=1;i<r.n-1;i++){const q=(r.rx[i]-o.hx)**2+(r.ry[i]-o.hy)**2; if(q<best){best=q; b.node=i;}}
+      b.ox=o.hx-r.rx[b.node]; b.oy=o.hy-r.ry[b.node];
+    }
+    return b;
+  }
+  function pivot(b){
+    const r=b.rig.rope, i=b.node;
+    return r?[r.rx[i]+r.ix[i]+r.ux[i]+b.ox, r.ry[i]+r.iy[i]+r.uy[i]+b.oy]:[b.hx+b.ux, b.hy+b.uy];
+  }
+  function ballStep(b,dt){
+    const r=b.rig.rope, s=Math.sin(b.th), co=Math.cos(b.th);
+    let apx, apy;
+    if(r){
+      const i=b.node; apx=r.ax[i]; apy=r.ay[i];
+      // шарик тянет верёвку за собой
+      r.fx[i]+=-b.pull*s; r.fy[i]+=b.pull*(co-1+.5*b.om*b.om/(b.w*b.w));
+      if(b.held){ r.fx[i]+=2400*(b.uTx-r.ux[i])-50*r.vx[i]; r.fy[i]+=2400*(b.uTy-r.uy[i])-50*r.vy[i]; }
+    } else {
+      let ax=-70*b.ux-8*b.vx, ay=-70*b.uy-8*b.vy;
+      if(b.held){ ax+=500*(b.uTx-b.ux)-20*b.vx; ay+=500*(b.uTy-b.uy)-20*b.vy; }
+      b.vx+=ax*dt; b.vy+=ay*dt; b.ux+=b.vx*dt; b.uy+=b.vy*dt; apx=ax; apy=ay;
+    }
+    let al=-b.w*b.w*s-1.1*b.om+.6*(apx*co+apy*s)/b.len;
+    if(b.held) al+=170*(b.thT-b.th)-15*b.om;
+    const lim=b.max*1.3, over=Math.abs(b.th)-lim; if(over>0) al-=Math.sign(b.th)*(90*over+6*Math.abs(b.om)); // мягкий упор
+    b.om+=al*dt; b.th+=b.om*dt;
+  }
+  function ballDraw(b,t){
+    const [px,py]=pivot(b), idle=b.amp*Math.sin(2*Math.PI*t/b.per+b.ph);
+    b.el.style.transform=`translate(${(px-b.hx).toFixed(2)}px,${(py-b.hy).toFixed(2)}px) rotate(${(b.th+idle).toFixed(4)}rad)`;
+  }
+
+  // мышь и палец
+  let busy=null;
+  const local=(rig,e)=>{const q=rig.el.getBoundingClientRect(), z=q.width/rig.W; return [(e.clientX-q.left)/z,(e.clientY-q.top)/z];};
+  const ang=(b,x,y)=>{const [px,py]=pivot(b); return Math.atan2(-(x-px),y-py);};
+  function bind(b,grab){
+    grab.addEventListener('pointerdown',e=>{
+      if(e.button>0) return;
+      const [x,y]=local(b.rig,e);
+      busy={b,id:e.pointerId,x,y,t:performance.now(),moved:false,th0:b.th,a0:ang(b,x,y)};
+      b.held=true; b.thT=b.th; b.uTx=0; b.uTy=0;
+      try{grab.setPointerCapture(e.pointerId)}catch(_){}
+      root.classList.add('grabbing'); e.preventDefault();
+    });
+    grab.addEventListener('pointermove',e=>{
+      if(!busy||busy.b!==b||busy.id!==e.pointerId) return;
+      const [x,y]=local(b.rig,e), dx=x-busy.x, dy=y-busy.y, m=Math.hypot(dx,dy);
+      if(m>4) busy.moved=true;
+      let da=ang(b,x,y)-busy.a0; da=Math.atan2(Math.sin(da),Math.cos(da));
+      b.thT=b.max*Math.tanh((busy.th0+da)/b.max);          // наклон с «резинкой»
+      const k=m>1e-6?b.reach*Math.tanh(.45*m/b.reach)/m:0;  // верёвка тянется, но недалеко
+      b.uTx=dx*k; b.uTy=dy*k;
+    });
+    const up=e=>{
+      if(!busy||busy.b!==b||busy.id!==e.pointerId) return;
+      b.held=false; root.classList.remove('grabbing');
+      if(e.type==='pointerup'&&!busy.moved&&performance.now()-busy.t<350){ // короткий клик — рывок
+        const dir=busy.x>=pivot(b)[0]?1:-1, r=b.rig.rope;
+        b.om+=dir*b.kick;
+        if(r){r.vy[b.node]+=b.tug; r.vx[b.node]-=dir*b.tug*.4;} else {b.vy+=b.tug; b.vx-=dir*b.tug*.4;}
+      }
+      busy=null;
+    };
+    ['pointerup','pointercancel','lostpointercapture'].forEach(t=>grab.addEventListener(t,up));
+  }
+
+  const rigs=[];
+  function rig(el,W,o){const r={el,W,rope:o?rope(el.querySelector('.rope path'),o):null,balls:[]}; rigs.push(r); return r;}
+  function add(r,id,o){const el=$(id), b=ball(r,el,o); r.balls.push(b); bind(b,el.querySelector('.grab'));}
+  const hero=rig($('heroRig'),680.864,{h:14,wave:1500,amp:4,per:7});
+  add(hero,'bLogo',  {hx:159.25,hy:137.4, cx:162.3,cy:314.9,w:2.7,max:.22,reach:22,kick:.6, tug:150,pull:30000,amp:.061,per:5.2});
+  add(hero,'bIcicle',{hx:448,   hy:163.39,cx:448,  cy:282,  w:3.6,max:.4, reach:20,kick:1.2,tug:170,pull:9000, amp:.087,per:4.4});
+  const iris=rig($('irisRig'),167,null);
+  add(iris,'bIris',  {hx:83.5,  hy:0,     cx:83.5, cy:97,   w:2.6,max:.3, reach:16,kick:.7, tug:120,amp:.052,per:6.2});
+  const mod=rig($('mRig'),265.961,{h:8,wave:650,amp:1.6,per:6});
+  add(mod,'bM1',     {hx:25.85, hy:50.86, cx:27.15,cy:81.89,w:4.2,max:.5, reach:12,kick:1.6,tug:110,pull:8000, amp:.122,per:3.6});
+  add(mod,'bM2',     {hx:89.84, hy:71.98, cx:89.84,cy:103.29,w:4, max:.5, reach:12,kick:1.6,tug:110,pull:8000, amp:.105,per:4.3});
+  add(mod,'bM3',     {hx:220.5, hy:56.08, cx:220.8,cy:108,  w:4.4,max:.5, reach:12,kick:1.8,tug:110,pull:6000, amp:.14, per:3.9});
+
+  function reset(r){
+    const q=r.rope; if(q) [q.ux,q.uy,q.vx,q.vy,q.ax,q.ay].forEach(a=>a.fill(0));
+    r.balls.forEach(b=>{b.th=b.om=b.ux=b.uy=b.vx=b.vy=0; b.held=false;});
+  }
+  let last=performance.now(), t=0, modOn=false;
+  function frame(now){
+    const dt=Math.min(.05,Math.max(0,(now-last)/1000)), n=Math.max(1,Math.round(dt*HZ)), h=dt/n;
+    last=now; t+=dt;
+    const on=modal.classList.contains('show'); if(on&&!modOn) reset(mod); modOn=on;
+    for(const r of rigs){
+      if(r===mod&&!on) continue;
+      if(r.rope) ropeIdle(r.rope,t);
+      for(let k=0;k<n;k++){ for(const b of r.balls) ballStep(b,h); if(r.rope) ropeStep(r.rope,h); }
+      if(r.rope) ropeDraw(r.rope);
+      for(const b of r.balls) ballDraw(b,t);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  return {busy:()=>!!busy};
+})();
+
+/* ---------- демо-панель ---------- */
+const demo=$('demo');
+for(let d=1;d<=10;d++){const b=document.createElement('button');b.textContent=d;b.onclick=()=>{today=d;opened.clear();save();apply()};demo.appendChild(b)}
+apply();
+</script>
+</body>
+</html>
