@@ -40,7 +40,9 @@ button{font:inherit;color:inherit}
 .shimmer{animation:shimmer 6s ease-in-out infinite}
 
 /* живая гирлянда: верёвка рисуется скриптом, шарики можно качнуть и потянуть */
-.rope{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.rope{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;will-change:transform}
+/* шарики двигает скрипт каждый кадр: держим их отдельными слоями, чтобы не перерисовывать всю шапку */
+.swing-el{will-change:transform}
 .grab{position:absolute;display:block;border-radius:50%;pointer-events:auto;cursor:grab;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 .modal:not(.show) .grab{pointer-events:none}
 .grabbing,.grabbing *{cursor:grabbing!important}
@@ -110,8 +112,9 @@ button{font:inherit;color:inherit}
 .final.s{top:369.96px;font-weight:400;font-size:18.428px;line-height:18.167px}
 
 /* ---------- окно подарка ---------- */
-.modal{position:fixed;inset:0;z-index:50;overflow-y:auto;overflow-x:hidden;background:rgba(33,25,52,.55);opacity:0;pointer-events:none;transition:opacity .35s;display:flex}
-.modal.show{opacity:1;pointer-events:auto}
+.modal{position:fixed;inset:0;z-index:50;overflow-y:auto;overflow-x:hidden;background:rgba(33,25,52,.55);opacity:0;pointer-events:none;display:flex;
+  visibility:hidden;transition:opacity .35s,visibility 0s .35s}
+.modal.show{opacity:1;pointer-events:auto;visibility:visible;transition:opacity .35s}
 .mwrap{margin:auto;padding:150px 130px 160px}
 .mstage{position:relative;width:520px;zoom:var(--mz,1)}
 .card{position:relative;z-index:2;width:520px;background:var(--paper);border-radius:26px;padding:12px;box-shadow:0 30px 60px rgba(33,25,52,.35);
@@ -224,7 +227,7 @@ button{font:inherit;color:inherit}
       </div>
       <!-- переливающийся шар сверху: висит из-за края экрана -->
       <div class="abs deco px" id="irisRig" style="left:243px;top:-34px;width:167px;height:181px;--depth:-6">
-        <div class="fill" id="bIris" style="transform-origin:83.5px 0">
+        <div class="fill swing-el" id="bIris" style="transform-origin:83.5px 0">
           <img class="abs" style="left:70px;top:0;width:27px;height:21px" src="img/fig/hero-cap-a.svg" alt="">
           <img class="abs shimmer" style="left:0;top:13px;width:167px;height:168px" src="img/fig/hero-ball-iris.svg" alt="">
           <div class="abs grain" style="left:0;top:13px;width:167px;height:168px;--m:url(img/fig/hero-ball-iris.svg)"></div>
@@ -235,11 +238,11 @@ button{font:inherit;color:inherit}
       <!-- гирлянда-верёвка; шар с логотипом и сосулька висят на ней -->
       <div class="abs deco hero-part px" id="heroRig" style="--depth:-6">
         <svg class="rope" viewBox="0 0 680.864 524.855" preserveAspectRatio="none" aria-hidden="true"><path d="M71.9151 72.4278C167.438 178.328 307.048 207.745 412.858 87.1362C496.624 -8.4683 398.162 -34.9434 359.953 75.3695C320.274 200.391 548.207 173.916 679 87.1362" stroke="#7564AF" stroke-width="6.74276" fill="none"/></svg>
-        <div class="fill" id="bLogo" style="transform-origin:159.25px 137.4px">
+        <div class="fill swing-el" id="bLogo" style="transform-origin:159.25px 137.4px">
           <img class="fill shimmer" src="img/fig/hero-g-ball.svg" alt="НЭН"><div class="fill grain" style="--m:url(img/fig/hero-g-ball.svg)"></div>
           <i class="grab" style="left:12px;top:164.63px;width:300.64px;height:300.64px"></i>
         </div>
-        <div class="abs" id="bIcicle" style="left:411px;top:163.39px;width:76px;height:230px;transform-origin:37px 0">
+        <div class="abs swing-el" id="bIcicle" style="left:411px;top:163.39px;width:76px;height:230px;transform-origin:37px 0">
           <img class="abs" style="left:24px;top:0;width:26px;height:20px" src="img/fig/hero-cap-b.svg" alt="">
           <img class="abs shimmer" style="left:0;top:12px;width:76px;height:218px" src="img/fig/hero-icicle.svg" alt="">
           <div class="abs grain" style="left:0;top:12px;width:76px;height:218px;--m:url(img/fig/hero-icicle.svg)"></div>
@@ -285,9 +288,9 @@ button{font:inherit;color:inherit}
     </article>
     <div class="mdeco m-garland" id="mRig" aria-hidden="true">
       <svg class="rope" viewBox="0 0 265.961 155.889" preserveAspectRatio="none"><path d="M3.41071 31.4941C44.5709 77.1259 104.728 89.8014 150.321 37.8318C186.415 -3.3636 143.989 -14.7716 127.524 32.7616C110.427 86.6325 208.642 75.2246 265 37.8318" stroke="#7564AF" stroke-width="3.47554" fill="none"/></svg>
-      <div class="fill" id="bM1" style="transform-origin:25.85px 50.86px"><img src="img/fig/m-g-ball1.svg" alt=""><div class="fill grain" style="--m:url(img/fig/m-g-ball1.svg)"></div><i class="grab" style="left:0;top:54.74px;width:54.3px;height:54.3px"></i></div>
-      <div class="fill" id="bM2" style="transform-origin:89.84px 71.98px"><img src="img/fig/m-g-ball2.svg" alt=""><div class="fill grain" style="--m:url(img/fig/m-g-ball2.svg)"></div><i class="grab" style="left:62.69px;top:76.14px;width:54.3px;height:54.3px"></i></div>
-      <div class="fill" id="bM3" style="transform-origin:220.5px 56.08px"><img src="img/fig/m-g-icicle.svg" alt=""><div class="fill grain" style="--m:url(img/fig/m-g-icicle.svg)"></div><i class="grab" style="left:204px;top:61px;width:33.6px;height:94.9px;border-radius:16px"></i></div>
+      <div class="fill swing-el" id="bM1" style="transform-origin:25.85px 50.86px"><img src="img/fig/m-g-ball1.svg" alt=""><div class="fill grain" style="--m:url(img/fig/m-g-ball1.svg)"></div><i class="grab" style="left:0;top:54.74px;width:54.3px;height:54.3px"></i></div>
+      <div class="fill swing-el" id="bM2" style="transform-origin:89.84px 71.98px"><img src="img/fig/m-g-ball2.svg" alt=""><div class="fill grain" style="--m:url(img/fig/m-g-ball2.svg)"></div><i class="grab" style="left:62.69px;top:76.14px;width:54.3px;height:54.3px"></i></div>
+      <div class="fill swing-el" id="bM3" style="transform-origin:220.5px 56.08px"><img src="img/fig/m-g-icicle.svg" alt=""><div class="fill grain" style="--m:url(img/fig/m-g-icicle.svg)"></div><i class="grab" style="left:204px;top:61px;width:33.6px;height:94.9px;border-radius:16px"></i></div>
     </div>
   </div></div>
 </div>
@@ -306,11 +309,11 @@ const CELLS = [
     <div class="rib" style="--rib:#D3EEFF;left:0;top:117.16px;width:380px;height:12px"></div>
     <img class="bow" style="left:38.17px;top:90.16px;width:91.73px;height:66.26px;transform:rotate(180deg)" src="${F}w2-bow.svg" alt="">`},
   {d:3, area:'t3', w:182.83, h:411.84, bg:'#E74895', num:'#FFF9F1', back:'#F29BC4', icon:'icon-3.svg', art:`
-    <img class="ill" style="left:-5px;top:60px;width:197px;height:350.22px" src="${F}ill-w3-tree.png" alt="Дети наряжают ёлку">`},
+    <img class="ill" decoding="async" style="left:-5px;top:60px;width:197px;height:350.22px" src="${F}ill-w3-tree.webp" alt="Дети наряжают ёлку">`},
   {d:4, numFirst:true, grainy:true, area:'t4', w:182.83, h:411.84, bg:'linear-gradient(147deg,#FFCAD1 36.65%,#F9B5E9 42.34%,#9DB1EE 121.34%)', num:'#6443B4', back:'#F2D6EE', icon:'icon-4.svg', art:`
-    <img class="ill" style="left:0;top:28.05px;width:216px;height:383.79px" src="${F}ill-w4-hat.png" alt="Человек в новогодней шапке с подарком">`},
+    <img class="ill" decoding="async" style="left:0;top:28.05px;width:216px;height:383.79px" src="${F}ill-w4-hat.webp" alt="Человек в новогодней шапке с подарком">`},
   {d:5, numFirst:true, area:'t5', w:182.83, h:198.92, bg:'#FCFFB2', num:'#C5307A', back:'#F3F3B8', icon:'icon-5.svg', art:`
-    <img class="ill" style="left:.17px;top:-37.91px;width:185px;height:328px" src="${F}ill-w5-mom.png" alt="Бабушка дарит подарок малышу">`},
+    <img class="ill" decoding="async" style="left:.17px;top:-37.91px;width:185px;height:328px" src="${F}ill-w5-mom.webp" alt="Бабушка дарит подарок малышу">`},
   {d:6, grainy:true, area:'t6', w:182.83, h:198.92, bg:'linear-gradient(to bottom,#FCFFB2,#D7B3EB)', num:'#6443B4', back:'#EEDDF0', icon:'icon-6.svg', art:`
     <div class="ornament">
       <div class="abs" style="left:90.34px;top:0;width:2px;height:55px;background:#9C87D9"></div>
@@ -327,10 +330,10 @@ const CELLS = [
     <div class="tier" style="left:63.17px;top:5.24px;width:215px;height:166px;--ta:2deg;--dl:-.3s"><img class="abs" style="left:9.01%;top:2.02%;width:81.98%;height:72.98%" src="${F}w8-tier2.svg" alt=""></div>
     <div class="tier" style="left:96.17px;top:-65.76px;width:150px;height:145px;--ta:3deg"><img class="abs" style="left:9.23%;top:3.28%;width:81.54%;height:71.72%" src="${F}w8-tier1.svg" alt=""></div>`},
   {d:9, numFirst:true, area:'t9', w:182.83, h:198.92, bg:'#E74895', num:'#FFF9F1', back:'#F29BC4', icon:'icon-4.svg', art:`
-    <img class="ill" style="left:5px;top:-10.76px;width:186px;height:330px" src="${F}ill-w9-santa.png" alt="Дед Мороз с подарком">`},
-  {d:10, numFirst:true, area:'t10', w:379.67, h:411.84, bg:'#9C87D9', num:'#FFF9F1', back:'#D9CFF2', inside:'inside-w10.png', art:`
+    <img class="ill" decoding="async" style="left:5px;top:-10.76px;width:186px;height:330px" src="${F}ill-w9-santa.webp" alt="Дед Мороз с подарком">`},
+  {d:10, numFirst:true, area:'t10', w:379.67, h:411.84, bg:'#9C87D9', num:'#FFF9F1', back:'#D9CFF2', inside:'inside-w10.webp', art:`
     <div class="abs" style="left:-18.66px;top:-1.84px;width:332.73px;height:315.01px"><img class="abs" style="left:52.63px;top:26.17px;width:227.47px;height:262.66px;transform:rotate(-65.86deg)" src="${F}w10-star3.svg" alt=""></div>
-    <div class="abs" style="left:74.75px;top:-35.44px;width:364px;height:364px"><img class="abs mama-ball" style="left:14.99px;top:14.99px;width:334.02px;height:334.02px;object-fit:cover;transform:rotate(5.4deg)" src="${F}mama-ball.png" alt="Мама-опоссум с тройняшками в ёлочном шаре"></div>
+    <div class="abs" style="left:74.75px;top:-35.44px;width:364px;height:364px"><img class="abs mama-ball" decoding="async" style="left:14.99px;top:14.99px;width:334.02px;height:334.02px;object-fit:cover;transform:rotate(5.4deg)" src="${F}mama-ball.webp" alt="Мама-опоссум с тройняшками в ёлочном шаре"></div>
     <div class="abs" style="left:299.34px;top:184.16px;width:110.92px;height:120.55px"><img class="abs" style="left:11.56px;top:9.59px;width:87.8px;height:101.38px;transform:rotate(14.91deg)" src="${F}w10-star2.svg" alt=""></div>
     <div class="abs" style="left:-28.66px;top:168.16px;width:72.67px;height:75.53px"><img class="abs" style="left:11.16px;top:8.69px;width:50.36px;height:58.15px;transform:rotate(-29.97deg)" src="${F}w10-star1.svg" alt=""></div>
     <img class="abs" style="left:233px;top:-77.35px;width:218.37px;height:90.08px" src="${F}w10-loop.svg" alt="">
@@ -340,36 +343,36 @@ const CELLS = [
 
 /* ---------- содержимое окошек: «Адвент 2026 — все тексты» (03.12.2026), порядок условный ---------- */
 const GIFTS = {
-  1:{partner:'divan.ru', title:'3000 бонусов на покупку', photo:'img/products/divan-pled.avif', photoAlt:'Плед divan.ru',
+  1:{partner:'divan.ru', title:'3000 бонусов на покупку', photo:'img/products/divan-pled.webp', photoAlt:'Плед divan.ru',
      text:'Плед divan.ru — подарок близким или себе. Для новогодних фильмов всей семьей, вечеров вдвоем или просто чтобы укрыться и почитать перед сном.',
      code:'HAPPY27', terms:'Промокод HAPPY27 на 3000 бонусов*. Срок действия промокода до 31.01.27\n*Бонусы — только на первый заказ в «диван.клуб», действуют 60 дней после активации. 1 бонус = 1 рубль. Активируйте промокод в разделе «Ваши бонусы» личного кабинета или в корзине сайта.',
      link:'https://www.divan.ru/landing/new-year-gifts?utm_source=marcom&utm_medium=smi&utm_campaign=advent'},
-  2:{partner:'Herbarus', title:'-15% на весь ассортимент', photo:'img/products/herbarus.jpg', photoAlt:'Подарочный набор чая Herbarus: 90 пакетиков, 15 вкусов',
+  2:{partner:'Herbarus', title:'-15% на весь ассортимент', photo:'img/products/herbarus.webp', photoAlt:'Подарочный набор чая Herbarus: 90 пакетиков, 15 вкусов',
      text:'Подарочный набор от Herbarus — это 90 пакетиков и целых 15 вкусов, включая три новогодних, а еще согревающие послания и подарки внутри. Все для уютных чайных пауз в декабре.',
      code:'HBRSNEN15', terms:'Срок действия промокода до 07.01.27',
      link:'https://ozon.ru/product/podarochnyy-nabor-chaya-v-paketikah-chay-assorti-herbarus-kollektsiya-zabota-shar-90-paketikov-5872063180/?at=1n2s1Ojk2f9_xqrSlZEP6AABlAiuIwSP&hs=1&utm_campaign=vendor_org_1570570_n-e-n&utm_medium=online&utm_source=pr'},
-  3:{partner:'Philips Avent', title:'-20% на товары по ссылке', photo:'img/products/philips-avent.jpg', photoAlt:'Молокоотсос, бутылочки и поильник Philips Avent',
+  3:{partner:'Philips Avent', title:'-20% на товары по ссылке', photo:'img/products/philips-avent.webp', photoAlt:'Молокоотсос, бутылочки и поильник Philips Avent',
      text:'Более 40 лет Philips Avent помогает заботиться о малыше вместе. Выбирайте любимые товары бренда по специальному предложению! 💜',
      code:'АВЕНТ20', terms:'Срок действия промокода до 31.12.26',
      link:'https://www.detmir.ru/catalog/index/name/philips_av072012_action/?utm_source=nen&utm_medium=special&utm_campaign=philips_advent&pid=nen&c=philips_advent&is_retargeting=true&af_reengagement_window=7d&af_force_deeplink=true&af_inactivity_window=3d'},
-  4:{partner:'Abumba', title:'Тренажёр внимания без гаджетов', photo:'img/products/bogr-trainer.jpg', photoAlt:'Интерактивный тренажёр Abumba на основе таблиц Шульте',
+  4:{partner:'Abumba', title:'Тренажёр внимания без гаджетов', photo:'img/products/bogr-trainer.webp', photoAlt:'Интерактивный тренажёр Abumba на основе таблиц Шульте',
      text:'Тренажер на основе таблиц Шульте превращает развитие внимания, памяти и мышления в увлекательную игру без гаджетов.',
      code:'SHULTE10', terms:'Скидка 10% на товар по ссылке. Срок действия промокода до 31.12.26',
      link:'https://ozon.onelink.me/SNMZ/doqx7nih'},
-  5:{partner:'Abumba', title:'Мягкая выдра OTTO', photo:'img/products/bogr-otto.jpg', photoAlt:'Мягкая выдра OTTO с проектором подводного мира',
+  5:{partner:'Abumba', title:'Мягкая выдра OTTO', photo:'img/products/bogr-otto.webp', photoAlt:'Мягкая выдра OTTO с проектором подводного мира',
      text:'Мягкая выдра OTTO реагирует на плач, включает программу засыпания и проецирует подвижный подводный мир для малыша.',
      link:'https://ozon.ru/product/muzykalnaya-myagkaya-igrushka-proektor-zazu-vydra-otto-dlya-malyshey-812144475/?hs=1&utm_campaign=vendor_org_4584_detyam&utm_content=december&utm_medium=refferal&utm_source=nen_adventus&utm_term=otto'},
-  6:{partner:'SOLZAO', title:'-10% на всю продукцию', photo:'img/products/solzao.jpg', photoAlt:'Гель для душа SOLZAO Sugar Head, 400 мл',
+  6:{partner:'SOLZAO', title:'-10% на всю продукцию', photo:'img/products/solzao.webp', photoAlt:'Гель для душа SOLZAO Sugar Head, 400 мл',
      text:'Иногда для хорошего настроения нужно совсем немного: теплый душ и любимый аромат. SOLZAO с нотами карамели и бразильского ореха поможет создать такой момент.',
      code:'SOLZAO10', terms:'Срок действия промокода до 31.12.26',
      link:'https://www.ozon.ru/highlight/dopolnitelnaya-skidka-10-5225063/?utm_campaign=vendor_org_223103&utm_medium=blog&utm_source=site&utm_term=game'},
-  7:{partner:'НЭН', title:'Курс «Вместо „Перестань немедленно“»', photo:'img/products/course-perestan.png', fit:'whole', photoAlt:'Обложка курса «Вместо „Перестань немедленно“»', btn:'Перейти к курсу',
+  7:{partner:'НЭН', title:'Курс «Вместо „Перестань немедленно“»', photo:'img/products/course-perestan.webp', fit:'whole', photoAlt:'Обложка курса «Вместо „Перестань немедленно“»', btn:'Перейти к курсу',
      text:'Почему ребенок не слушается, устраивает истерики и будто не слышит просьб?\nВ курсе «Вместо „Перестань немедленно“» мы собрали практические упражнения, готовые фразы и памятки для родителей, которые помогут лучше понимать поведение ребенка, находить общий язык и справляться со сложными ситуациями без бесконечных запретов и конфликтов'},
   8:{partner:'НЭН', title:'Курс «Развитие ребенка от рождения до года»', photo:'img/products/course-firstyear.svg', fit:'whole', photoAlt:'Обложка курса о первом годе жизни ребенка', btn:'Перейти к курсу',
      text:'Почему малыш плачет, когда ждать первых зубов, как наладить сон и когда вводить прикорм? В курсе «Развитие ребенка от рождения до года» разбираем сон, кормление, здоровье и безопасность малыша с опорой на доказательные знания. Без мифов, лишних покупок и советов из серии «а вот у нас было так».'},
   9:{partner:'НЭН', title:'Курс про беременность и роды', photo:'img/products/course-pregnancy.svg', fit:'whole', photoAlt:'Обложка курса о беременности и родах', btn:'Перейти к курсу',
      text:'Как подготовиться к родам, что взять с собой в роддом, какие покупки действительно нужны и чего ждать после рождения малыша? В курсе НЭН собрали проверенные знания без мифов, страшилок и непрошеных советов.'},
-  10:{partner:'Балансити', title:'Скидка на первую консультацию',
+  10:{partner:'Балансити', title:'Скидка на первую консультацию', photo:'img/products/balansity.webp', photoAlt:'Родители обнимают малыша, вокруг толпа взрослых наперебой даёт советы',
      text:'Как поддержать ребенка, справиться с тревогой или наладить отношения в семье? Балансити помогает детям, подросткам и родителям находить ответы на непростые вопросы вместе с профессиональными психологами.'}
 };
 
@@ -383,7 +386,8 @@ CELLS.forEach((c,i)=>{
   el.style.setProperty('--r0',((i%2?1:-1)*(3+i%4))+'deg'); el.style.setProperty('--hr',(i%2?.8:-.8)+'deg');
   el.style.setProperty('--back',c.back);
   el.dataset.day=c.d;
-  const ico = c.inside ? `<img class="ico" src="${F}${c.inside}" alt="">` : `<img class="ico" src="${F}${c.icon}" alt="">`;
+  // то, что под дверцей, видно только после открытия: грузим без спешки
+  const ico = c.inside ? `<img class="ico" loading="lazy" decoding="async" src="${F}${c.inside}" alt="">` : `<img class="ico" loading="lazy" decoding="async" src="${F}${c.icon}" alt="">`;
   // порядок слоёв как в макете: где-то цифра под рисунком, где-то над ним
   const num = `<span class="num" style="color:${c.num}">${c.d}</span>`;
   el.innerHTML=`<div class="lift">
@@ -393,6 +397,7 @@ CELLS.forEach((c,i)=>{
       <div class="face back"></div>
     </div></div>`;
   el.addEventListener('click',()=>onCell(el,c.d));
+  el.addEventListener('pointerenter',()=>{ if(c.d<=today) prefetch(c.d); });
   board.appendChild(el);
 });
 
@@ -418,12 +423,18 @@ function onCell(el,d){
     el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
     const n=d-today; toast(`Ещё рано: окошко ${d} откроется через ${n} ${plural(n)}`); return;
   }
+  prefetch(d);
   if(!opened.has(d)){
     opened.add(d); save(); el.classList.remove('today','avail'); el.classList.add('open'); burst(el);
     setTimeout(()=>openModal(d),800); return;
   }
   openModal(d);
 }
+
+/* фото подарка подгружаем заранее (наведение, клик, сегодняшнее окошко после загрузки), чтобы карточка открывалась уже с картинкой */
+const pre={};
+function prefetch(d){ const g=GIFTS[d]; if(!g||!g.photo||pre[d]) return; const i=new Image(); i.decoding='async'; i.src=g.photo; pre[d]=i; }
+addEventListener('load',()=>(window.requestIdleCallback||setTimeout)(()=>prefetch(today)));
 
 /* ---------- окно подарка ---------- */
 const modal=document.getElementById('modal'), $=id=>document.getElementById(id);
@@ -490,11 +501,16 @@ function fit(){
 }
 fit(); addEventListener('resize',fit);
 if(matchMedia('(pointer:fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+  // сдвиг пишем только в сами фоновые слои и не чаще кадра: так браузер не пересчитывает стили всей страницы на каждое движение мыши
+  const pxEls=[...document.querySelectorAll('.px')]; let mx=0, my=0, praf=0;
   addEventListener('pointermove',e=>{
     if(LIVE.busy()) return; // пока тянем шарик, фон не уезжает
-    root.style.setProperty('--mx',(e.clientX/innerWidth-.5).toFixed(3));
-    root.style.setProperty('--my',(e.clientY/innerHeight-.5).toFixed(3));
-  });
+    mx=e.clientX/innerWidth-.5; my=e.clientY/innerHeight-.5;
+    if(!praf) praf=requestAnimationFrame(()=>{
+      praf=0; const x=mx.toFixed(3), y=my.toFixed(3);
+      for(const el of pxEls){ el.style.setProperty('--mx',x); el.style.setProperty('--my',y); }
+    });
+  },{passive:true});
 }
 
 /* ---------- живая гирлянда: шарик можно дёрнуть кликом или потянуть мышью, верёвка тянется следом ---------- */
@@ -638,13 +654,19 @@ const LIVE=(()=>{
     const q=r.rope; if(q) [q.ux,q.uy,q.vx,q.vy,q.ax,q.ay].forEach(a=>a.fill(0));
     r.balls.forEach(b=>{b.th=b.om=b.ux=b.uy=b.vx=b.vy=0; b.held=false;});
   }
+  // гирлянду, ушедшую за край экрана (на телефоне при прокрутке), не считаем
+  rigs.forEach(r=>r.vis=true);
+  if('IntersectionObserver' in window){
+    const io=new IntersectionObserver(es=>es.forEach(e=>{const r=rigs.find(q=>q.el===e.target); if(r) r.vis=e.isIntersecting;}));
+    rigs.forEach(r=>{ if(r!==mod) io.observe(r.el); });
+  }
   let last=performance.now(), t=0, modOn=false;
   function frame(now){
     const dt=Math.min(.05,Math.max(0,(now-last)/1000)), n=Math.max(1,Math.round(dt*HZ)), h=dt/n;
     last=now; t+=dt;
     const on=modal.classList.contains('show'); if(on&&!modOn) reset(mod); modOn=on;
     for(const r of rigs){
-      if(r===mod&&!on) continue;
+      if(r===mod?!on:!r.vis) continue;
       if(r.rope) ropeIdle(r.rope,t);
       for(let k=0;k<n;k++){ for(const b of r.balls) ballStep(b,h); if(r.rope) ropeStep(r.rope,h); }
       if(r.rope) ropeDraw(r.rope);
