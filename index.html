@@ -144,7 +144,10 @@ button{font:inherit;color:inherit}
 .copybtn:hover{transform:translateY(-1px);box-shadow:0 4px 0 rgba(59,36,64,.18)}
 .copybtn:active{transform:translateY(3px);box-shadow:0 0 0 rgba(59,36,64,.18)}
 .copybtn.done{background:var(--butter)}
-.terms{margin:0;white-space:pre-line;font-size:14px;line-height:20px;color:rgba(59,36,64,.78)}
+.terms{margin:0;font-size:14px;line-height:20px;color:rgba(59,36,64,.78)}
+/* условия: каждое предложение своей строкой, сноска со звёздочкой — отдельным абзацем помельче */
+.terms span{display:block;text-wrap:pretty}
+.terms .fn{margin-top:8px;font-size:13px;line-height:18px;color:rgba(59,36,64,.62)}
 .go{height:50px;border-radius:999px;background:var(--violet);color:var(--paper);display:grid;place-items:center;text-decoration:none;font-weight:600;font-size:17px;
   transition:transform .2s var(--ease-spring),background .2s}
 .go:hover{transform:translateY(-2px) scale(1.01);background:#563A9E}
@@ -221,6 +224,7 @@ button{font:inherit;color:inherit}
   .mbody{gap:14px;padding:16px 14px 12px}
   .mtext{font-size:18px;line-height:26px}
   .terms{font-size:14px;line-height:19px}
+  .terms .fn{margin-top:6px;font-size:13px;line-height:18px}
   .code{height:44px;font-size:20px}
   .copybtn{height:44px;font-size:15px}
   .go{height:50px;font-size:17px}
@@ -365,7 +369,7 @@ const CELLS = [
 const GIFTS = {
   1:{partner:'divan.ru', title:'3000 бонусов на покупку', photo:'img/products/divan-pled.webp', photoAlt:'Плед divan.ru',
      text:'Плед divan.ru — подарок близким или себе. Для новогодних фильмов всей семьей, вечеров вдвоем или просто чтобы укрыться и почитать перед сном.',
-     code:'HAPPY27', terms:'Промокод HAPPY27 на 3000 бонусов*. Срок действия промокода до 31.01.27\n*Бонусы — только на первый заказ в «диван.клуб», действуют 60 дней после активации. 1 бонус = 1 рубль. Активируйте промокод в разделе «Ваши бонусы» личного кабинета или в корзине сайта.',
+     code:'HAPPY27', terms:'Промокод HAPPY27 на 3000 бонусов*.\nСрок действия промокода до 31.01.27\n*Бонусы — только на первый заказ в «диван.клуб», действуют 60 дней после активации. 1 бонус = 1 рубль. Активируйте промокод в разделе «Ваши бонусы» личного кабинета или в корзине сайта.',
      link:'https://www.divan.ru/landing/new-year-gifts?utm_source=marcom&utm_medium=smi&utm_campaign=advent'},
   2:{partner:'Herbarus', title:'-15% на весь ассортимент', photo:'img/products/herbarus.webp', photoAlt:'Подарочный набор чая Herbarus: 90 пакетиков, 15 вкусов',
      text:'Подарочный набор от Herbarus — это 90 пакетиков и целых 15 вкусов, включая три новогодних, а еще согревающие послания и подарки внутри. Все для уютных чайных пауз в декабре.',
@@ -377,7 +381,7 @@ const GIFTS = {
      link:'https://www.detmir.ru/catalog/index/name/philips_av072012_action/?utm_source=nen&utm_medium=special&utm_campaign=philips_advent&pid=nen&c=philips_advent&is_retargeting=true&af_reengagement_window=7d&af_force_deeplink=true&af_inactivity_window=3d'},
   4:{partner:'Abumba', title:'Тренажёр внимания без гаджетов', photo:'img/products/bogr-trainer.webp', photoAlt:'Интерактивный тренажёр Abumba на основе таблиц Шульте',
      text:'Тренажер на основе таблиц Шульте превращает развитие внимания, памяти и мышления в увлекательную игру без гаджетов.',
-     code:'SHULTE10', terms:'Скидка 10% на товар по ссылке. Срок действия промокода до 31.12.26',
+     code:'SHULTE10', terms:'Скидка 10% на товар по ссылке.\nСрок действия промокода до 31.12.26',
      link:'https://ozon.onelink.me/SNMZ/doqx7nih'},
   5:{partner:'Abumba', title:'Мягкая выдра OTTO', photo:'img/products/bogr-otto.webp', photoAlt:'Мягкая выдра OTTO с проектором подводного мира',
      text:'Мягкая выдра OTTO реагирует на плач, включает программу засыпания и проецирует подвижный подводный мир для малыша.',
@@ -456,6 +460,16 @@ const pre={};
 function prefetch(d){ const g=GIFTS[d]; if(!g||!g.photo||pre[d]) return; const i=new Image(); i.decoding='async'; i.src=g.photo; pre[d]=i; }
 addEventListener('load',()=>(window.requestIdleCallback||setTimeout)(()=>prefetch(today)));
 
+// неразрывные пробелы: короткие слова и числа не висят в конце строки, «до 31.01.27» и «1 бонус = 1 рубль» не рвутся
+const nb=s=>{
+  s=s.replace(/ ([=—–])/g,' $1').replace(/= /g,'= ');               // тире и «=» держатся за предыдущее слово
+  for(let k=0;k<2;k++) s=s.replace(/(^|[\s«(])([а-яёА-ЯЁ]{1,2}|\d+) /g,'$1$2 '); // предлоги и числа — за следующее
+  return s;
+};
+function setTerms(t){
+  $('mTerms').replaceChildren(...t.split('\n').map(line=>{ const e=document.createElement('span'); e.textContent=nb(line); if(line.startsWith('*')) e.className='fn'; return e; }));
+}
+
 /* ---------- окно подарка ---------- */
 const modal=document.getElementById('modal'), $=id=>document.getElementById(id);
 let lastFocus=null;
@@ -469,7 +483,7 @@ function openModal(d){
   ph.style.background=g.shade?g.shade+',#fff':'';
   ph.innerHTML=g.photo?`<img class="pfit ${g.fit||''}" src="${g.photo}" alt="${g.photoAlt||''}">`:'';
   $('mPromo').hidden=!g.code;
-  if(g.code){ $('mCode').textContent=g.code; $('mTerms').textContent=g.terms||''; resetCopy(); }
+  if(g.code){ $('mCode').textContent=g.code; setTerms(g.terms||''); resetCopy(); }
   const go=$('mGo'); go.textContent=g.btn||'Перейти к подарку';
   if(g.link){ go.href=g.link; go.removeAttribute('data-missing'); } else { go.href='#'; go.dataset.missing='1'; }
   lastFocus=document.activeElement;
