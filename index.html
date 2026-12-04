@@ -92,7 +92,10 @@ button{font:inherit;color:inherit}
 .num{position:absolute;left:18px;top:16px;font-family:var(--f-head);font-weight:900;font-size:64px;line-height:52px;letter-spacing:-1.28px;white-space:nowrap}
 .tag{position:absolute;z-index:6;top:14px;right:14px;width:78px;height:30px;border-radius:999px;background:var(--paper);display:none;place-items:center;
   font-weight:600;font-size:13px;color:var(--ink);box-shadow:0 3px 0 rgba(59,36,64,.18)}
-.cell.avail .tag,.cell.today .tag{display:grid}
+.cell.avail .tag,.cell.today .tag,.cell.future .tag{display:grid}
+.tag{width:auto;min-width:78px;padding:0 12px;white-space:nowrap}
+/* будущие дни: та же бирка с датой, но тише — полупрозрачная, без тени */
+.cell.future .tag{background:rgba(255,249,241,.62);color:rgba(33,25,52,.72);box-shadow:none}
 .cell.today .tag{background:var(--sky);animation:tag 1.9s ease-in-out infinite}
 
 /* иллюстрации внутри дверец */
@@ -431,13 +434,15 @@ const KEY='nen-advent-opened';
 let opened=new Set();
 try{opened=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify([...opened]))}catch(e){}}
+// календарь стартует 7 декабря: окошко 1 — 7 декабря, окошко 10 — 16 декабря
+const START=7, dateOf=d=>`${START+d-1} декабря`;
 function plural(n){const a=n%10,b=n%100;if(a===1&&b!==11)return'день';if(a>=2&&a<=4&&(b<10||b>=20))return'дня';return'дней'}
 function apply(){
   document.querySelectorAll('.cell').forEach(el=>{
     const d=+el.dataset.day; el.classList.remove('avail','today','future','open');
     const st = d>today ? 'future' : opened.has(d) ? 'open' : d===today ? 'today' : 'avail';
     el.classList.add(st);
-    el.querySelector('.tag').textContent = st==='today' ? 'сегодня' : 'открыть';
+    el.querySelector('.tag').textContent = st==='today' ? 'сегодня' : dateOf(d);
     el.setAttribute('aria-label',`Окошко ${d}`+({open:', открыто',today:', сегодня, можно открыть',avail:', можно открыть',future:', ещё закрыто'})[st]);
   });
   document.querySelectorAll('#demo button').forEach(b=>b.setAttribute('aria-pressed',+b.textContent===today));
@@ -445,7 +450,7 @@ function apply(){
 function onCell(el,d){
   if(d>today){
     el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
-    const n=d-today; toast(`Ещё рано: окошко ${d} откроется через ${n} ${plural(n)}`); return;
+    toast(`Ещё рано: окошко ${d} откроется ${dateOf(d)}`); return;
   }
   prefetch(d);
   if(!opened.has(d)){
